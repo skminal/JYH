@@ -186,6 +186,9 @@ button.reset { justify-self: start; font: inherit; font-size: 13px; color: var(-
 .tabs a { text-decoration: none; font-size: 14px; color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 14px; background: var(--panel); }
 .tabs a:hover { border-color: var(--accent); }
 .tabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.tabgrp { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.tablabel { font-size: 12.5px; color: var(--muted); letter-spacing: 0.04em; min-width: 9.5em; }
+@media (max-width: 560px) { .tablabel { flex-basis: 100%; min-width: 0; } }
 /* slow-lesson devices */
 .qhead { color: var(--muted); font-size: 14.5px; max-width: 46em; }
 .oneline { font-weight: 500; font-size: 16.5px; line-height: 1.75; border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; max-width: 46em; }
@@ -236,7 +239,13 @@ window.MathJax = {
     }
   },
   svg: { fontCache: 'global' },
-  options: { enableMenu: false }
+  options: { enableMenu: false },
+  startup: {
+    typeset: false,
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () { window.__mjReady = true; window.dispatchEvent(new Event('mjready')); });
+    }
+  }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
@@ -247,10 +256,17 @@ window.MathJax = {
   <p class="lede">以课件第 1–8 章为主干，向下补齐流体力学、热力学与数学基础，向上延伸到界面热质传递、电流体动力学和等离子体气泡的多物理场建模。最终目标：能为液态甲醇中针—板电极放电气泡独立建立“电场—能量沉积—界面热质传递—气泡动力学—化学反应”耦合模型。</p>
   <nav class="tabs" aria-label="讲次">
     <a href="#syllabus">课程体系</a>
-    <a href="#lesson-2-1">第 2 章 第 1 讲 · 流型</a>
-    <a href="#lesson-2-2">第 2 章 第 2 讲 · 流型转变机理</a>
-    <a href="#lesson-2-3">第 2 章 第 3 讲 · 相速度与相含率分布</a>
-    <a href="#lesson-2-4">第 2 章 第 4 讲 · 补全与总复习</a>
+    <div class="tabgrp" role="group" aria-label="第 2 章"><span class="tablabel">第 2 章 流型与相分布</span>
+      <a href="#lesson-2-1">1 流型</a>
+      <a href="#lesson-2-2">2 转变机理</a>
+      <a href="#lesson-2-3">3 相速度与相含率</a>
+      <a href="#lesson-2-4">4 补全与复习</a>
+    </div>
+    <div class="tabgrp" role="group" aria-label="第 3 章"><span class="tablabel">第 3 章 界面现象</span>
+      <a href="#lesson-3-1">1 表面张力与附加压力</a>
+      <a href="#lesson-3-2">2 剪切、相变与失稳</a>
+      <a href="#lesson-3-3">3 润湿与测量</a>
+    </div>
   </nav>
   <div class="legend">结论标注：<span class="tag ok">已确立</span>经过充分实验检验的理论 <span class="tag approx">合理近似</span>有明确前提的简化 <span class="tag emp">经验关联式</span>拟合数据，非普适定律 <span class="tag open">待验证</span>假说或有争议</div>
 </header>
@@ -270,29 +286,26 @@ window.MathJax = {
       <li><a href="#syl-slides">课件对照与勘误</a></li>
     </ol>
     <ol class="tocv" data-view="lesson-2-1" hidden>
-      <li><a href="#l21-goal">一、学习目标</a></li>
-      <li><a href="#l21-phen">二、物理现象导入</a></li>
-      <li><a href="#l21-concept">三、基本概念</a></li>
-      <li class="sub"><a href="#c21-indicator">相指示函数与平均</a></li>
+      <li><a href="#l21-goal">一、这一讲要解决什么</a></li>
+      <li><a href="#l21-phen">二、先看现象</a></li>
+      <li><a href="#l21-concept">三、描述流型的概念</a></li>
+      <li class="sub"><a href="#c21-indicator">相指示函数</a></li>
       <li class="sub"><a href="#c21-regime">流型</a></li>
       <li class="sub"><a href="#c21-map">流型图</a></li>
-      <li class="sub"><a href="#c21-fr">Froude 数</a></li>
-      <li class="sub"><a href="#c21-eo">Eötvös 数</a></li>
-      <li class="sub"><a href="#c21-we">Weber 数</a></li>
-      <li class="sub"><a href="#c21-ku">Kutateladze 数</a></li>
-      <li><a href="#l21-mech">四、物理机制分析</a></li>
-      <li><a href="#l21-model">五、数学模型建立</a></li>
-      <li><a href="#l21-deriv">六、完整数学推导</a></li>
+      <li class="sub"><a href="#c21-fr">四个无量纲数</a></li>
+      <li><a href="#l21-mech">四、每种流型由哪股力维持</a></li>
+      <li><a href="#l21-model">五、预测流型需要什么</a></li>
+      <li><a href="#l21-deriv">六、完整推导</a></li>
       <li class="sub"><a href="#d21-pi">流型图的量纲分析</a></li>
       <li class="sub"><a href="#d21-bs">泡状→弹状</a></li>
       <li class="sub"><a href="#d21-tb">Taylor 气弹</a></li>
       <li class="sub"><a href="#d21-ku">环状流判据</a></li>
       <li class="sub"><a href="#d21-fl">流态化特征速度</a></li>
       <li><a href="#l21-cases">七、典型案例与估算器</a></li>
-      <li><a href="#l21-research">八、科研应用</a></li>
-      <li><a href="#l21-errors">九、常见错误与局限</a></li>
-      <li><a href="#l21-check">十、理解检验</a></li>
-      <li><a href="#l21-next">下一讲与所需实验参数</a></li>
+      <li><a href="#l21-research">八、和你课题的联系</a></li>
+      <li><a href="#l21-errors">九、常见误解</a></li>
+      <li><a href="#l21-check">十、总结与自测</a></li>
+      <li><a href="#l21-next">下一讲</a></li>
     </ol>
     <ol class="tocv" data-view="lesson-2-2" hidden>
       <li><a href="#l22-goal">一、这一讲要解决什么</a></li>
@@ -331,6 +344,42 @@ window.MathJax = {
       <li><a href="#l24-review">九、第 2 章总复习</a></li>
       <li><a href="#l24-research">十、带给课题的工具</a></li>
     </ol>
+    <ol class="tocv" data-view="lesson-3-1" hidden>
+      <li><a href="#l31-goal">一、这一讲要解决什么</a></li>
+      <li><a href="#l31-interface">二、相界面有多厚</a></li>
+      <li><a href="#l31-velocity">三、速度边界条件</a></li>
+      <li><a href="#l31-sigma">四、表面张力</a></li>
+      <li><a href="#l31-laplace">五、Young–Laplace 方程</a></li>
+      <li><a href="#l31-conseq">六、附加压力的后果</a></li>
+      <li><a href="#l31-research">七、和你课题的联系</a></li>
+      <li><a href="#l31-errors">八、常见误解</a></li>
+      <li><a href="#l31-check">九、总结与自测</a></li>
+      <li><a href="#l31-next">下一讲</a></li>
+    </ol>
+    <ol class="tocv" data-view="lesson-3-2" hidden>
+      <li><a href="#l32-goal">一、这一讲要解决什么</a></li>
+      <li><a href="#l32-shear">二、无相变的界面剪切</a></li>
+      <li><a href="#l32-phase">三、有相变的界面剪切</a></li>
+      <li><a href="#l32-recoil">四、蒸发反冲压力</a></li>
+      <li><a href="#l32-jump">五、统一的界面条件</a></li>
+      <li><a href="#l32-taylor">六、泰勒不稳定性</a></li>
+      <li><a href="#l32-research">七、和你课题的联系</a></li>
+      <li><a href="#l32-errors">八、常见误解</a></li>
+      <li><a href="#l32-check">九、总结与自测</a></li>
+      <li><a href="#l32-next">下一讲</a></li>
+    </ol>
+    <ol class="tocv" data-view="lesson-3-3" hidden>
+      <li><a href="#l33-goal">一、这一讲要解决什么</a></li>
+      <li><a href="#l33-wet">二、润湿的三种类型</a></li>
+      <li><a href="#l33-young">三、Young 方程</a></li>
+      <li><a href="#l33-angle">四、用接触角判断润湿</a></li>
+      <li><a href="#l33-hyst">五、接触角迟滞</a></li>
+      <li><a href="#l33-rough">六、Wenzel 与 Cassie</a></li>
+      <li><a href="#l33-measure-ca">七、测接触角</a></li>
+      <li><a href="#l33-measure-st">八、测表面张力</a></li>
+      <li><a href="#l33-measure-void">九、测界面浓度</a></li>
+      <li><a href="#l33-research">十、课题联系与第 3 章复习</a></li>
+    </ol>
   </details>
 </nav>
 <main>
@@ -357,11 +406,13 @@ window.MathJax = {
       <thead><tr><th>次序</th><th>课件</th><th>内容</th><th>知识层代码</th><th>状态</th></tr></thead>
       <tbody>
         <tr><td class="num">—</td><td>第 1 章</td><td>绪论：相、分类、研究方法、两相流参数</td><td>A1、B1</td><td>已自学</td></tr>
-        <tr><td class="num">1</td><td>第 2 章 2.1–2.2</td><td><a href="#lesson-2-1">多相流的特征与流型</a></td><td>B2a（补 A5 量纲分析）</td><td>已发布</td></tr>
+        <tr><td class="num">1</td><td>第 2 章 2.1–2.2</td><td><a href="#lesson-2-1">多相流的特征与流型</a></td><td>B2a（补 A5 量纲分析）</td><td>已发布（已改写为慢讲版）</td></tr>
         <tr><td class="num">2</td><td>第 2 章 2.3</td><td><a href="#lesson-2-2">流型转变机理：分层流动量平衡、Kelvin–Helmholtz 不稳定性、Taitel–Dukler 判据</a></td><td>B2b（补 A6 线性稳定性）</td><td>已发布</td></tr>
-        <tr><td class="num">3</td><td>第 2 章 2.4</td><td><a href="#lesson-2-3">相速度与相含率分布：微分分析、积分分析、Bankoff 模型、漂移通量</a></td><td>B2c、B7（补 A4 N–S 与混合长度）</td><td><span class="tag approx">最新</span></td></tr>
-        <tr><td class="num">4</td><td>第 2 章 2.2 其余部分</td><td><a href="#lesson-2-4">受热管、下降管、管束、螺旋管、液液、气固、液固、三相流；第 2 章总复习</a></td><td>B2d</td><td><span class="tag approx">最新</span></td></tr>
-        <tr><td class="num">5–7</td><td>第 3 章</td><td>界面跃迁条件（连续介质到界面）、润湿与接触线、泰勒不稳定性与测量</td><td>A1、B3、B4、B5、C4</td><td></td></tr>
+        <tr><td class="num">3</td><td>第 2 章 2.4</td><td><a href="#lesson-2-3">相速度与相含率分布：微分分析、积分分析、Bankoff 模型、漂移通量</a></td><td>B2c、B7（补 A4 N–S 与混合长度）</td><td>已发布</td></tr>
+        <tr><td class="num">4</td><td>第 2 章 2.2 其余部分</td><td><a href="#lesson-2-4">受热管、下降管、管束、螺旋管、液液、气固、液固、三相流；第 2 章总复习</a></td><td>B2d</td><td>已发布</td></tr>
+        <tr><td class="num">5</td><td>第 3 章 3.1 一至三</td><td><a href="#lesson-3-1">相界面、速度条件、表面张力、Young–Laplace 方程与毛细现象</a></td><td>A1、B3、B5</td><td><span class="tag approx">最新</span></td></tr>
+        <tr><td class="num">6</td><td>第 3 章 3.1 四至五</td><td><a href="#lesson-3-2">界面剪切与 Marangoni、相变界面与反冲压力、统一界面条件、泰勒不稳定性</a></td><td>B3、B5、C4</td><td><span class="tag approx">最新</span></td></tr>
+        <tr><td class="num">7</td><td>第 3 章 3.2–3.3</td><td><a href="#lesson-3-3">润湿、Young 方程、接触角迟滞、Wenzel 与 Cassie、测量方法；第 3 章总复习</a></td><td>B4</td><td><span class="tag approx">最新</span></td></tr>
         <tr><td class="num">8–10</td><td>第 4 章</td><td>成核与生长、Rayleigh–Plesset、脱离与鼓泡</td><td>C1、C2、C3</td><td></td></tr>
         <tr><td class="num">11–12</td><td>第 5 章</td><td>射流稳定性与雾化、液滴撞击</td><td>C4、C5</td><td></td></tr>
         <tr><td class="num">13–14</td><td>第 6 章</td><td>颗粒受力、颗粒传热传质</td><td>B6、C6</td><td></td></tr>
@@ -463,7 +514,7 @@ flowchart LR
     <ol class="lessons">
       <li><span class="code">A1</span><div class="body">
         <div class="t">多相流动力学的物理本质：从单相连续介质到气液两相界面</div>
-        <div class="m"><span><b>前置</b> 微积分、大学物理</span><span><b>课件</b> 第 1 章 1.1–1.2；第 3 章 3.1 一至三</span><span><b>状态</b> 第 1 章已自学；连续介质与界面跃迁条件在第 3 章讲授时展开</span></div>
+        <div class="m"><span><b>前置</b> 微积分、大学物理</span><span><b>课件</b> 第 1 章 1.1–1.2；第 3 章 3.1 一至三</span><span><b>状态</b> 第 1 章已自学；界面部分见第 3 章第 1、2 讲</span></div>
         <div class="eqs">\(\frac{\dd}{\dd t}\int_{V_m}f\,\dd V=\int_{V_m}\left[\frac{\partial f}{\partial t}+\nabla\cdot(f\vu)\right]\dd V\)，\(\ \dot m\jump{\vu}-\jump{\tT}\cdot\vn=\nabla_s\sigma-\sigma\kappa\vn\)</div>
       </div></li>
       <li><span class="code">A2</span><div class="body">
@@ -522,29 +573,29 @@ flowchart LR
         <div class="m"><span><b>前置</b> B2a、A6</span><span><b>课件</b> 第 2 章 2.3</span></div>
         <div class="eqs">\(X^2=\frac{(\dd p_F/\dd z)_L}{(\dd p_F/\dd z)_G}\)，\(\ (U_1-U_2)^2\gt\frac{\rho_1+\rho_2}{\rho_1\rho_2}\left[\frac{g\Delta\rho}{k}+\sigma k\right]\)</div>
       </div></li>
-      <li class="now"><span class="code">B2c</span><div class="body">
+      <li><span class="code">B2c</span><div class="body">
         <div class="t"><a href="#lesson-2-3">相速度与相含率分布：力平衡求剪切应力分布、环状液膜速度剖面、Bankoff 变密度模型</a></div>
         <div class="m"><span><b>前置</b> B2b、A4</span><span><b>课件</b> 第 2 章 2.4</span></div>
         <div class="eqs">\(\tau^*=r^*P^*+\frac{\cos\theta}{r^*}\int_0^{r^*}(1-\alpha)\,2r'\dd r'\)，\(\ \frac{\langle\alpha\rangle}{\beta}=K\) <span class="tag approx">Bankoff</span></div>
       </div></li>
-      <li class="now"><span class="code">B2d</span><div class="body">
+      <li><span class="code">B2d</span><div class="body">
         <div class="t"><a href="#lesson-2-4">第 2 章补全与总复习：受热管、下降管、管束、螺旋管、液液、气固、液固、三相流</a></div>
         <div class="m"><span><b>前置</b> B2a–B2c</span><span><b>课件</b> 第 2 章 2.2 第 22–86 页</span></div>
         <div class="eqs">\(x(z)=\frac{h_{\rm in}+4qz/(GD)-h_f}{h_{lv}}\)，\(\ \mathrm{De}=\mathrm{Re}\sqrt{d/D}\)，\(\ u_p=u_g/\varepsilon-u_t\)</div>
       </div></li>
-      <li><span class="code">B3</span><div class="body">
+      <li class="now"><span class="code">B3</span><div class="body">
         <div class="t">界面热力学：表面自由能、表面张力的温度与杂质效应、表面活性剂、Marangoni 应力</div>
-        <div class="m"><span><b>前置</b> A7</span><span><b>课件</b> 第 3 章 3.1 二、四</span></div>
+        <div class="m"><span><b>前置</b> A7</span><span><b>课件</b> 第 3 章 3.1 二、四</span><span><b>已讲</b> <a href="#l31-sigma">第 3 章第 1 讲第四节</a>、<a href="#l32-shear">第 2 讲第二节</a></span></div>
         <div class="eqs">\(\sigma=\left(\frac{\partial G}{\partial A}\right)_{T,p}\)，\(\ \vt\cdot(\ttau_1-\ttau_2)\cdot\vn=\vt\cdot\nabla_s\sigma\)</div>
       </div></li>
-      <li><span class="code">B4</span><div class="body">
+      <li class="now"><span class="code">B4</span><div class="body">
         <div class="t">润湿、接触角、接触角迟滞与动态接触线</div>
-        <div class="m"><span><b>前置</b> B3</span><span><b>课件</b> 第 3 章 3.2、3.3 一</span></div>
+        <div class="m"><span><b>前置</b> B3</span><span><b>课件</b> 第 3 章 3.2、3.3 一</span><span><b>已讲</b> <a href="#lesson-3-3">第 3 章第 3 讲</a>；动态接触线留到第 4 章</span></div>
         <div class="eqs">\(\cos\theta_e=\frac{\sigma_{sg}-\sigma_{sl}}{\sigma_{lg}}\)，\(\ \cos\theta_c=rf\cos\theta_e+f-1\)，\(\ \theta_d^3-\theta_e^3\approx9\,\mathrm{Ca}\ln(L/\ell)\) <span class="tag approx">Cox–Voinov</span></div>
       </div></li>
-      <li><span class="code">B5</span><div class="body">
+      <li class="now"><span class="code">B5</span><div class="body">
         <div class="t">界面跃迁条件的一般形式：质量、动量、能量，含相变与表面张力梯度</div>
-        <div class="m"><span><b>前置</b> A1、A4、B3</span><span><b>课件</b> 第 3 章 3.1 一、四</span></div>
+        <div class="m"><span><b>前置</b> A1、A4、B3</span><span><b>课件</b> 第 3 章 3.1 一、四</span><span><b>已讲</b> <a href="#l32-jump">第 3 章第 2 讲第五节</a>；能量条件留到 C7</span></div>
         <div class="eqs">\(\jump{\rho(\vu-\vw)\cdot\vn}=0\)，\(\ \dot m\,h_{lv}\approx(\vq_l-\vq_v)\cdot\vn\)，\(\ T_i=T_{\rm sat}(p)\) <span class="tag approx">界面平衡假设</span></div>
       </div></li>
       <li><span class="code">B6</span><div class="body">
@@ -590,7 +641,7 @@ flowchart LR
       </div></li>
       <li><span class="code">C4</span><div class="body">
         <div class="t">界面不稳定性：Rayleigh–Taylor、Kelvin–Helmholtz、Rayleigh–Plateau</div>
-        <div class="m"><span><b>前置</b> A6、B5</span><span><b>课件</b> 第 3 章 3.1 五；第 5 章 5.1 一</span></div>
+        <div class="m"><span><b>前置</b> A6、B5</span><span><b>课件</b> 第 3 章 3.1 五；第 5 章 5.1 一</span><span><b>已讲</b> Rayleigh–Taylor 见 <a href="#l32-taylor">第 3 章第 2 讲</a>，Kelvin–Helmholtz 见 <a href="#lesson-2-2">第 2 章第 2 讲</a></span></div>
         <div class="eqs">\(L_c=2\pi\sqrt{\frac{\sigma}{g(\rho_1-\rho_2)}}\)，\(\ (U_1-U_2)^2\gt\frac{\rho_1+\rho_2}{\rho_1\rho_2}\left[\frac{g(\rho_1-\rho_2)}{k}+\sigma k\right]\)</div>
       </div></li>
       <li><span class="code">C5</span><div class="body">
@@ -712,7 +763,8 @@ flowchart LR
         <li>第 3 章第 31 页毛细上升：管内液面高于槽液面 h 时，弯月面下方液体压力 \(p_l=p_0-\rho_lgh\)，上方蒸气压力 \(p_v=p_0-\rho_vgh\)，所以 \(p_v-p_l=(\rho_l-\rho_v)gh\)。课件写作 \((\rho_v-\rho_l)gh\)，代入会得到负的 σ。</li>
         <li>第 3 章第 38 页一维动量方程：汽相方程中相间剪切项与液相同为“+”。当 \(v_g\gt v_f\) 时，界面剪切使汽相减速、液相加速，两式中该项应异号（液相取 +，汽相取 −）。以课堂讲解的符号约定为准。</li>
         <li>第 3 章第 32、36 页 “Silrer / Silree and Wallis”是同一组作者（图 3-7 中文作“西尔维和沃利斯”）；“Kutatelade and Leonter”疑为 Kutateladze 与 Leontiev；第 63 页 “Baster” 应为 Baxter。</li>
-        <li>第 3 章第 33 页切向应力条件 \(\tau_1+\nabla\sigma=\tau_2\) 的正负号依赖图 3-6 中 τ 的正方向。第 1 讲第六部分给出不依赖约定的矢量形式。</li>
+        <li>第 3 章第 68 页“掳泡法”应为俘泡法（captive bubble method）：气泡被压在浸没于液体中的固体表面之下。</li>
+        <li>第 3 章第 33 页切向应力条件 \(\tau_1+\nabla\sigma=\tau_2\) 的正负号依赖图 3-6 中 τ 的正方向。<a href="#l32-jump">第 3 章第 2 讲第五节</a>给出不依赖约定的矢量形式。</li>
         <li>第 1 章第 31 页比容公式中的 \(v_l,v_g\) 表示比容（m³/kg），与前面各页的速度 \(v\) 用了同一个字母。</li>
       </ol>
     </div>
@@ -721,36 +773,42 @@ flowchart LR
 
 <article class="part view" id="lesson-2-1">
   <div class="part-label">第 2 章 第 1 讲（B2a）· 对应课件 2.1–2.2</div>
-  <h2>多相流的特征与流型：界面结构为什么只自组织成少数几种形态</h2>
-  <p class="read muted">对应课件第 2 章 2.1–2.2（第 4–86 页）。课件用大量照片列出了各种管道中的流型；本讲不重复目录，而是回答目录背后的三个问题：流型为什么存在，流型图的坐标为什么这样取，以及能否从力平衡出发预测流型转变。2.3（转变机理）与 2.4（相速度与相含率分布）分别在第 2、3 讲展开。</p>
+  <h2>气和液在管子里会怎么“摆”：多相流的特征与流型</h2>
+  <div class="note link">
+    <b>这一讲怎么读</b>
+    <p>这一讲已按第 2–4 讲的方式重写：每节先给“要回答的问题”和“一句话答案”，再用生活中的例子建立直觉，最后才推公式并代入数字。节末有点选题。课件中受热管、管束、螺旋管、液液、气固等其余流型在<a href="#lesson-2-4">第 4 讲</a>中讲。</p>
+  </div>
 
   <section class="sec" id="l21-goal">
-    <h3><span class="no">一</span>本节课的学习目标</h3>
+    <h3><span class="no">一</span>这一讲要解决什么</h3>
+    <p class="qhead">这一节要回答的问题：课件 2.1–2.2 用了几十页图片介绍流型，到底要学会什么？</p>
+    <p class="oneline">一句话答案：学会用“几股力在比赛”的眼光看流型：每一种流型对应一种占上风的力平衡，流型转变就是这种平衡被打破。会了这个，任何流型图都能读懂，还能自己推出几条转变判据。</p>
     <div class="read">
-      <p>学完本讲，你应当能够：</p>
+      <p>这一讲按下面的顺序走：多相流有哪些特征（二、四节）→ 流型是什么、用什么量来描述（三节）→ 每种流型由哪股力维持（四节）→ 流型图的坐标从哪来、四条转变判据怎么推出来（六节）→ 用数字算一遍（七节）。</p>
+      <p><b>学完这一讲，你应当能够：</b></p>
       <ol>
-        <li>用相指示函数和统计量（时均、截面平均、概率密度）定量描述多相流的“不均匀性、多值性与随机性、不可逆性”，并说明它们各自的物理来源。</li>
-        <li>说清“流型”的定义，以及它为什么决定压降、传热、稳定性和模型选择。</li>
-        <li>对每一种主要流型说出主导的力平衡，并解释同一组流量在竖直上升、竖直下降、水平、微通道中为什么会得到不同流型。</li>
-        <li>用 π 定理说明流型图为什么必然是高维参数空间的投影，解释 Hewitt–Roberts 动量通量坐标和 Baker 修正因子的含义与局限。</li>
-        <li>从第一性原理推导四个结果：泡状→弹状的临界含气率与边界方程、Taylor 气弹上升速度及其表面张力极限、环状流维持的 Kutateladze 判据、流化床的最小流化速度与带出速度。</li>
-        <li>把“主导力分析 + 无量纲相图 + 信号统计判别”这套方法迁移到针尖放电气泡的行为分类上。</li>
+        <li>说清多相流“不均匀、多值随机、不可逆”这三个特征各自从哪来。</li>
+        <li>说出竖直上升管中五种流型各由哪股力维持，又被什么机制打破。</li>
+        <li>用 Fr、Eo、We、Ku 四个无量纲数判断“谁占上风”，并代入数字。</li>
+        <li>自己推出泡状→弹状边界、Taylor 气弹上升速度、环状流判据、流化床的两个特征速度。</li>
       </ol>
     </div>
   </section>
 
   <section class="sec" id="l21-phen">
-    <h3><span class="no">二</span>物理现象导入</h3>
+    <h3><span class="no">二</span>先看现象：一根竖直管里逐渐加气</h3>
+    <p class="qhead">这一节要回答的问题：往竖直水管里越来越多地通气，会看到什么？哪些现象值得追问？</p>
+    <p class="oneline">一句话答案：会依次看到小气泡、子弹形气弹、剧烈搅混、贴壁液膜、满管雾滴。形态只有这几种，而且是突然跳变的。这两点都说明背后有几种“稳定的力平衡”在轮流占上风。</p>
     <div class="read">
-      <p>取一根内径 25 mm 的竖直玻璃管，底部同时通入空气和水。固定水的折算速度 \(J_l=0.3\) m/s，把空气的折算速度 \(J_g\) 从 0.01 m/s 逐渐加到 30 m/s，你会依次看到（课件第 15–21 页）：散布的小气泡；直径接近管径、头部浑圆的“子弹形”气弹；气弹破碎后的剧烈搅混；中心走气、管壁一层液膜向上爬的环状流；最后液膜被撕碎，只剩气流中的液滴。</p>
-      <p>这里有四个值得追问的事实：</p>
+      <p>生活里其实都见过：烧水时壶底冒出的一串小气泡（泡状流）；用吸管喝奶茶吸到底时“咕噜咕噜”一段水一段气（弹状流）；用力往水里吹气时水花翻滚（搅混流）；大风天雨水被吹着贴在车窗上往上爬（环状流的液膜）；喷雾瓶喷出的雾（雾状流）。</p>
+      <p>在实验室里：取内径 25 mm 的竖直玻璃管，底部同时通入空气和水，水的折算速度固定在 \(J_l=0.3\) m/s（折算速度 = 体积流量 ÷ 管截面积，第 1 章学过），把空气的折算速度 \(J_g\) 从 0.01 m/s 加到 30 m/s，就会依次出现图 2-1 上排的五种结构。</p>
+      <p>有四个事实值得追问：</p>
       <ol>
-        <li><b>形态是离散的。</b>\(J_g\) 连续变化，界面结构却只在少数几种形态之间跳转。</li>
-        <li><b>转变是突然的。</b>在某个 \(J_g\) 附近，很小的增量就让结构从泡变成弹。</li>
-        <li><b>同样的流量，不同的结果。</b>把管子放平，同一组 \((J_g,J_l)\) 可能是分层流；管径换成 0.5 mm，可能根本看不到分层。</li>
-        <li><b>同样的宏观参数，不同的内部状态。</b>课件第 5 页的微通道实验中，气、液流量都固定（0.4 和 0.1 ml/min），不同时刻、不同位置看到的气泡长度和分布并不相同。</li>
+        <li><b>形态是离散的</b>：气量连续增加，结构却只有五种。</li>
+        <li><b>转变是突然的</b>：在某个气量附近，加一点点气，结构就变了。</li>
+        <li><b>同样的流量，不同的管子，结果不同</b>：管子放平、换成 0.5 mm 的细管，流型都不一样。</li>
+        <li><b>同样的宏观条件，内部状态不一样</b>：课件第 5 页，流量固定，不同时刻看到的气泡长短不同。</li>
       </ol>
-      <p>本讲的答案是：每一种流型对应一种主导的力平衡。只要这种平衡稳定，界面结构就停留在这种形态；一旦某种失稳机制（聚并、波增长、液膜破裂、液滴夹带）启动，结构就跳到另一种平衡。形态离散，是因为稳定的力平衡只有少数几种；转变突然，是因为失稳一旦发生就自我放大。</p>
     </div>
     <figure>
       <div class="figbox">
@@ -815,177 +873,124 @@ flowchart LR
   </section>
 
   <section class="sec" id="l21-concept">
-    <h3><span class="no">三</span>基本概念教学</h3>
-    <div class="read"><p>折算速度 \(J_k=Q_k/A\)、截面含气率 α、滑动比 S 和漂移流率 \(j_D\) 在第 1 章已经学过，这里直接使用。下面七个概念是本讲新引入的。</p></div>
+    <h3><span class="no">三</span>描述流型要用的几个概念</h3>
+    <p class="qhead">这一节要回答的问题：“含气率”到底是怎么测、怎么平均的？流型和流型图是什么？判断“谁占上风”用什么尺子？</p>
+    <p class="oneline">一句话答案：用一个“这里此刻是不是气”的开关函数来定义各种平均；流型是界面摆法的类别，流型图是在两个坐标上画出的流型分区；判断谁占上风，用两种力的比值，即无量纲数。</p>
 
-    <div class="concept" id="c21-indicator">
-      <h4>1. 相指示函数与平均 <span class="en">phase indicator function</span></h4>
-      <dl>
-        <dt>定义</dt><dd>\(X_k(\vx,t)=1\)，若时刻 t 空间点 \(\vx\) 被相 k 占据；否则 \(X_k=0\)。在此基础上定义三种常用平均：局部时均相含率 \(\alpha_k(\vx)=\frac1T\int_0^TX_k\,\dd t\)；瞬时截面相含率 \(\alpha_A(t)=\frac1A\int_AX_g\,\dd A\)；时均截面相含率 \(\langle\alpha\rangle=\frac1T\int_0^T\alpha_A(t)\,\dd t\)。</dd>
-        <dt>为何需要</dt><dd>两相流中每一点、每一时刻只存在一种相，场量在界面处断开；工程关心的含气率、相速度都是平均量。不同仪器测到的是不同的平均：光纤或电导探针测“点的时均”，γ 射线测“线平均”，电容或阻抗传感器测“截面平均”。不先说清是哪种平均，数据之间无法比较。</dd>
-        <dt>对应现象</dt><dd>课件第 4–5 页：同一时刻不同位置、同一位置不同时刻，相含率都不同。</dd>
-        <dt>物理机制</dt><dd>平均抹掉了界面尺度的细节，代价是乘积的平均不等于平均的乘积：\(\langle\alpha u\rangle\neq\langle\alpha\rangle\langle u\rangle\)。这个差异就是第 3 讲漂移通量模型中分布系数 \(C_0\) 的来源。</dd>
-        <dt>数学描述</dt><dd>交换积分次序可得 \(\langle\alpha\rangle=\frac1A\int_A\alpha_g(\vx)\,\dd A\)，即“截面平均的时均”等于“时均的截面平均”。信号统计用概率密度 \(p(\alpha)\)：\(p(\alpha)\,\dd\alpha\) 是 \(\alpha_A(t)\) 落在 \([\alpha,\alpha+\dd\alpha]\) 内的时间比例。</dd>
-        <dt>符号与单位</dt><dd>\(X_k\)、α 无量纲；T 平均时间（s）；A 截面积（m²）；\(p(\alpha)\) 无量纲（α 本身无量纲）。</dd>
-        <dt>来源与推导</dt><dd>定义本身；交换次序用的是 Fubini 定理，要求被积函数有界可测，\(X_k\) 满足。</dd>
-        <dt>成立条件</dt><dd>统计平稳，且平均时间远大于结构通过时间（例如弹状流中一个“气弹+液弹”单元的周期），又远小于宏观工况变化时间。</dd>
-        <dt>失效条件</dt><dd>非平稳过程（启动、放电脉冲后的瞬态）中时均没有意义，必须用系综平均（同一工况重复多次再平均）；结构尺度与平均尺度不分离时（一个气弹几乎占满测量段），平均值波动很大。</dd>
-        <dt>与已学联系</dt><dd>第 1 章的 \(\alpha=A_g/A\) 正是瞬时截面相含率 \(\alpha_A(t)\)；β 与 x 是按通量定义的，不是按占据空间定义的。</dd>
-        <dt>多相流中的应用</dt><dd>用 \(p(\alpha)\) 的形状客观判别流型（图 2-1）。对你的实验：放电是脉冲过程，气泡半径、发光强度都应在大量脉冲上做系综平均和概率密度统计。</dd>
-      </dl>
+    <h4 id="c21-indicator">3.1 相指示函数：“这里此刻是不是气”</h4>
+    <div class="read">
+      <p>想象在管里某一点放一根极细的探针，它只回答一个问题：此刻针尖碰到的是气还是液？是气记 1，是液记 0。这个 0/1 信号就是<b>相指示函数</b> \(X_g(\vx,t)\)。所有“含气率”都是它的某种平均：</p>
+      <ul>
+        <li>在一点上对时间平均：\(\alpha(\vx)=\frac1T\int_0^TX_g\,\dd t\)，即这一点有多大比例的时间泡在气里。光纤或电导探针测的就是它。</li>
+        <li>在一个截面上对面积平均：\(\alpha_A(t)=\frac1A\int_AX_g\,\dd A\)，即此刻截面上气体占多大面积。第 1 章的截面含气率就是它，电容或阻抗传感器测的也是它。</li>
+        <li>两种平均都做：\(\langle\alpha\rangle\)。先对哪个平均结果都一样。</li>
+      </ul>
+      <p>要注意：<b>平均的乘积不等于乘积的平均</b>。例如截面平均的 \(\alpha u\) 不等于平均 α 乘以平均 u。这个差别在第 3 讲会变成漂移通量模型里的分布系数 \(C_0\)。</p>
+      <p>\(\alpha_A(t)\) 随时间的统计分布还能用来客观判别流型（图 2-1 下排）：泡状流时 α 总是小，弹状流时 α 在“液弹”和“气弹”两个值之间来回跳，所以分布有两个峰。</p>
     </div>
 
-    <div class="concept" id="c21-regime">
-      <h4>2. 流型 <span class="en">flow pattern / flow regime</span></h4>
-      <dl>
-        <dt>定义</dt><dd>两相流中相界面宏观几何结构（形状、尺寸、空间分布）的典型类别（课件第 11 页）。</dd>
-        <dt>为何需要</dt><dd>课件第 11 页列出四个理由：流型影响压降、换热、流动稳定性，并决定该用什么流动模型。根本原因是不同流型中动量和热量的传递路径不同：泡状流里液相包围气泡，壁面被液体冷却；环状流里液膜贴壁、气芯高速，换热由薄液膜的导热和蒸发主导。</dd>
-        <dt>对应现象</dt><dd>竖直上升管中随 \(J_g\) 增大依次出现泡状、弹状、搅混、环状、雾状流（图 2-1）。</dd>
-        <dt>物理机制</dt><dd>每个流型对应一种稳定的主导力平衡；流型转变是这种平衡失稳、结构跳到另一种平衡的过程（第四部分）。</dd>
-        <dt>数学描述</dt><dd>没有统一的方程。流型表示为无量纲数空间中的区域：流型 = \(\mathcal R(\Pi_1,\Pi_2,\dots,\Pi_n)\)；边界是失稳判据给出的超曲面。</dd>
-        <dt>符号与单位</dt><dd>\(\Pi_i\) 为无量纲数（见 6.1 节）。</dd>
-        <dt>来源与推导</dt><dd>实验观察（高速摄影、探针信号）加上稳定性分析。</dd>
-        <dt>成立条件</dt><dd>充分发展段（远离入口），统计平稳。</dd>
-        <dt>失效条件</dt><dd>入口发展段、瞬态、强加热时流型沿程变化（课件第 23–26 页）；流型命名有主观性，不同作者的分类数量不同（课件第 49 页列出十种名称），边界实为过渡带（课件第 28 页）。</dd>
-        <dt>与已学联系</dt><dd>第 1 章的三类模型：分散泡状流接近均质模型的假设；环状流、分层流必须用分相或双流体模型。</dd>
-        <dt>多相流中的应用</dt><dd>按流型选择压降、传热关联式和数值模型（第 8 章）；也是对放电气泡“行为模式”分类的模板（第八部分）。</dd>
-      </dl>
+    <h4 id="c21-regime">3.2 流型：界面摆放方式的类别</h4>
+    <div class="read">
+      <p>流型就是气液界面的宏观形状和分布的典型类别（课件第 11 页）。为什么值得花一整章？因为流型一变，动量和热量的传递路径就变了：</p>
+      <ul>
+        <li><b>压降</b>：弹状流里一段液一段气交替通过，压力一跳一跳地脉动，泵和管道都要承受。</li>
+        <li><b>传热</b>：环状流中壁面有薄液膜蒸发，换热很好；液膜一干（雾状流），壁面只接触导热差的蒸汽，壁温会急剧升高。</li>
+        <li><b>稳定性</b>：有些流型本身就带周期性脉动（第 4 讲的螺旋管脉冲流、第 7 章的流动不稳定性）。</li>
+        <li><b>模型</b>：分散泡状流接近均相模型的假设，环状流、分层流则必须用分相或双流体模型（第 8 章）。</li>
+      </ul>
     </div>
 
-    <div class="concept" id="c21-map">
-      <h4>3. 流型图 <span class="en">flow regime map</span></h4>
-      <dl>
-        <dt>定义</dt><dd>以两个（组合）参数为坐标，标出各流型存在区域及其边界的二维图（课件第 28 页）。</dd>
-        <dt>为何需要</dt><dd>两种用途（课件第 32 页）：已知运行参数预测流型；为达到目标流型反推运行参数。</dd>
-        <dt>对应现象</dt><dd>Baker 图（1954，第一张气液流型图）、Hewitt–Roberts 图、Mandhane 图、Taitel–Dukler 图（课件第 12、33、42–44 页）。</dd>
-        <dt>物理机制</dt><dd>决定流型的独立无量纲数有五六个，二维图只能显示其中两个，其余被实验条件“冻结”。流型图因而是高维空间的二维切片或投影（6.1 节）。坐标选得好，能把不同工质、管径的数据压到同一张图上；选得不好，换个工况边界就移动。</dd>
-        <dt>数学描述</dt><dd>常用坐标：\((J_g,J_l)\)；动量通量 \((\rho_gJ_g^2,\ \rho_lJ_l^2)\)；Baker 坐标 \(\left(G_g/\lambda,\ G_l\lambda\psi/G_g\right)\)。</dd>
-        <dt>符号与单位</dt><dd>J：m/s；\(\rho J^2\)：kg/(m·s²)，即 Pa；G：kg/(m²·s)；λ、ψ 无量纲。</dd>
-        <dt>来源与推导</dt><dd>实验数据拟合边界 <span class="tag emp">经验</span>，或由失稳机理推导边界 <span class="tag approx">半理论</span>（课件 2.3，第 2 讲）。</dd>
-        <dt>成立条件</dt><dd>工质、管径、方向、压力与原始实验相近。</dd>
-        <dt>失效条件</dt><dd>外推到微通道、螺旋管、受热管或非牛顿流体；靠近边界时（过渡带内）无法给出确定答案。</dd>
-        <dt>与已学联系</dt><dd>课件第 29–32 页微通道流型图与常规管差别很大，原因见 Eo 数卡片和 6.3 节。</dd>
-        <dt>多相流中的应用</dt><dd>先选对图（工质、几何、方向匹配），再计算坐标，再读区域；读出的结论要用机理判据交叉检验。</dd>
-      </dl>
+    <h4 id="c21-map">3.3 流型图：一张“地图”</h4>
+    <div class="read">
+      <p>流型图以两个量为横纵坐标，画出每种流型出现的区域（课件第 28 页）。用法有两种：已知工况，看点落在哪个区域；想要某种流型，反查需要什么工况（课件第 32 页）。</p>
+      <p>两点要记住：区域之间的边界其实是一条过渡带；任何一张流型图都只对与原实验相近的流体、管径、方向有效。第二点的原因在 6.1 节讲。</p>
     </div>
 
-    <div class="concept" id="c21-fr">
-      <h4>4. Froude 数 <span class="en">Froude number</span></h4>
-      <dl>
-        <dt>定义</dt><dd>惯性与重力之比。课件第 90 页写作 \(\mathrm{Fr}=U^2/(gL)\)；文献中也常用其平方根 \(U/\sqrt{gL}\)。两相流中通常用“密度修正”形式 \(\mathrm{Fr}=\rho U^2/(\Delta\rho\,gL)\)。使用时必须看清定义。</dd>
-        <dt>为何需要</dt><dd>判断流体的惯性能否克服重力造成的分层。水平管中，重力把液体压到管底；气流惯性要把液体掀起来。</dd>
-        <dt>对应现象</dt><dd>水平管中低流速分层流、高流速弹状流或环状流（课件第 37–40 页）；Taylor 气弹以 \(0.35\sqrt{gD}\) 上升，即气弹的 Fr 是常数（6.3 节）。</dd>
-        <dt>物理机制</dt><dd>流体以速度 U 运动时具有动压 \(\sim\rho U^2\)；高度差 L 上的两相静压差是 \(\Delta\rho gL\)。前者远大于后者，惯性能把重的流体推到高处；反之重力把两相分开。</dd>
-        <dt>数学描述</dt><dd>\(\mathrm{Fr}=\dfrac{\rho U^2}{\Delta\rho\,gL}\)。Taitel 用的修正 Froude 数（课件第 90 页）：\(F=\sqrt{\dfrac{\rho_g}{\rho_l-\rho_g}}\,\dfrac{J_g}{\sqrt{Dg\cos\theta}}\)。</dd>
-        <dt>符号与单位</dt><dd>U 速度（m/s）；L 特征长度（m）；g 重力加速度（m/s²）；θ 管道倾角；Fr 无量纲。</dd>
-        <dt>来源与推导</dt><dd>动量方程中对流惯性项 \(\rho\vu\cdot\nabla\vu\sim\rho U^2/L\) 与浮力项 \(\Delta\rho g\) 之比。</dd>
-        <dt>成立条件</dt><dd>存在自由面或密度分层，重力是主要的恢复力。</dd>
-        <dt>失效条件</dt><dd>表面张力主导（Eo ≪ 1）或黏性主导时，Fr 不再是控制参数。</dd>
-        <dt>与已学联系</dt><dd>课件第 36 页 Oshinowo–Charles 图、第 90 页 Taitel 判据都用 Fr。</dd>
-        <dt>多相流中的应用</dt><dd>水平与倾斜管的分层判据；气弹上升速度。</dd>
-      </dl>
+    <h4>3.4 四个“记分牌”：判断谁占上风的无量纲数</h4>
+    <div class="read">
+      <p>决定流型的力主要有四股：<b>重力（浮力）</b>、<b>惯性</b>（流动的“冲劲”）、<b>表面张力</b>、<b>黏性</b>。说“这个力有 100 Pa”判断不了什么，但说“浮力是表面张力的 10 倍”一听就懂。所以用两种力的比值来判断，比值没有单位，叫无量纲数。下面是本章最常用的四个，每个都代入了空气–水的数字。</p>
     </div>
-
-    <div class="concept" id="c21-eo">
-      <h4>5. Eötvös 数与毛细长度 <span class="en">Eötvös (Bond) number, capillary length</span></h4>
-      <dl>
-        <dt>定义</dt><dd>\(\mathrm{Eo}=\dfrac{\Delta\rho\,gL^2}{\sigma}\)，浮力（静压差）与表面张力之比；欧洲文献多称 Bond 数 Bo。毛细长度 \(\ell_c=\sqrt{\sigma/(\Delta\rho g)}\)，于是 \(\mathrm{Eo}=(L/\ell_c)^2\)。</dd>
-        <dt>为何需要</dt><dd>判断界面形状由重力还是表面张力决定。在管道中取 L = D，它决定重力是否还“看得见”；对单个气泡取 L = d，它决定气泡是否偏离球形。</dd>
-        <dt>对应现象</dt><dd>小气泡近乎正球，大气泡变成球冠；毛细管中气泡被“卡住”不上升；微通道流型几乎与管道朝向无关。</dd>
-        <dt>物理机制</dt><dd>在尺度 L 上，重力造成的静压差约 \(\Delta\rho gL\)，表面张力造成的 Laplace 压力约 \(\sigma/L\)。两者之比即 Eo。L 小于 \(\ell_c\) 时，表面张力足以把界面维持成曲率均匀的形状。</dd>
-        <dt>数学描述</dt><dd>\(\mathrm{Eo}=\Delta\rho gL^2/\sigma\)，\(\ell_c=\sqrt{\sigma/(\Delta\rho g)}\)。</dd>
-        <dt>符号与单位</dt><dd>Δρ 密度差（kg/m³）；σ 表面张力（N/m）；\(\ell_c\)：空气–水约 2.7 mm，7 MPa 汽–水约 1.6 mm，20 °C 液态甲醇约 1.7 mm。</dd>
-        <dt>来源与推导</dt><dd>界面法向应力平衡中静压项与表面张力项之比。</dd>
-        <dt>成立条件</dt><dd>准静态或慢速界面（We 小）。</dd>
-        <dt>失效条件</dt><dd>动力学主导时要同时看 We；有电场时还要看电毛细数 \(\mathrm{Ca}_E\)。</dd>
-        <dt>与已学联系</dt><dd>课件第 100 页 Brodkey 的临界直径 \(d_{\rm crit}=K\sqrt{\sigma/(\Delta\rho g)}=K\ell_c\)：气泡开始明显变形的尺寸就是毛细长度的量级。</dd>
-        <dt>多相流中的应用</dt><dd>常规管与微通道的分界（6.3 节 Bretherton 判据）；针尖气泡形状偏离球形的程度。</dd>
-      </dl>
+    <div class="tbl"><table>
+      <thead><tr><th>记分牌</th><th>在比什么</th><th>式子</th><th>数字感觉（空气–水）</th></tr></thead>
+      <tbody>
+        <tr id="c21-fr"><td><b>Fr</b> Froude 数</td><td>惯性 vs 重力：流动的冲劲能不能把重的液体掀起来</td><td>\(\dfrac{\rho U^2}{\Delta\rho\,gL}\)</td><td>水平管中 Fr 小则分层；Taylor 气弹以 \(U=0.35\sqrt{gD}\) 上升，即它的 Fr 是常数</td></tr>
+        <tr id="c21-eo"><td><b>Eo</b> Eötvös 数（Bond 数）</td><td>重力 vs 表面张力：界面形状听谁的</td><td>\(\dfrac{\Delta\rho\,gL^2}{\sigma}=\left(\dfrac{L}{\ell_c}\right)^2\)</td><td>1 mm 气泡 Eo = 0.13，是圆的；1 cm 气泡 Eo = 13，被压扁。分界是毛细长度 \(\ell_c=\sqrt{\sigma/(\Delta\rho g)}\approx2.7\) mm</td></tr>
+        <tr id="c21-we"><td><b>We</b> Weber 数</td><td>惯性 vs 表面张力：流动能不能把气泡、液滴撕变形或撕碎</td><td>\(\dfrac{\rho U^2L}{\sigma}\)</td><td>5 mm 气泡相对水以 0.25 m/s 运动：We ≈ 4.3，明显变扁</td></tr>
+        <tr id="c21-ku"><td><b>Ku</b> Kutateladze 数</td><td>气流冲劲 vs “表面张力能维持的最大液团”的重量：气流能不能把液体托着往上走</td><td>\(\dfrac{\rho_g^{1/2}J_g}{[\sigma g(\rho_l-\rho_g)]^{1/4}}\)</td><td>Ku ≥ 3.1–3.2 时竖直管中能维持环状流，空气–水约需 \(J_g\approx15\) m/s</td></tr>
+      </tbody>
+    </table></div>
+    <div class="read">
+      <p>每个比值是怎么来的：在尺度 L 上，重力造成的压力差约 \(\Delta\rho gL\)；速度为 U 的流动的“冲劲压力”（动压）约 \(\rho U^2\)；表面张力造成的压力差约 \(\sigma/L\)（第 3 章推导：\(\Delta p=2\sigma/R\)）。两两相除就得到上表。比如 We：\(\rho U^2\div(\sigma/L)=\rho U^2L/\sigma\)。Ku 的分母 \(\sqrt{\sigma g\Delta\rho}=\Delta\rho g\ell_c\)，就是一个毛细长度高的液柱的重量压力，所以 \(\mathrm{Ku}^2=\rho_gJ_g^2/(\Delta\rho g\ell_c)\)。</p>
+      <p>使用时要注意：同一个名字常有不同写法（比如 Fr 有时取平方根，We 有时用半径），引用临界值前要先对照定义。</p>
     </div>
-
-    <div class="concept" id="c21-we">
-      <h4>6. Weber 数 <span class="en">Weber number</span></h4>
-      <dl>
-        <dt>定义</dt><dd>\(\mathrm{We}=\dfrac{\rho U^2L}{\sigma}\)，流体惯性（动压）与表面张力（Laplace 压力）之比。</dd>
-        <dt>为何需要</dt><dd>判断流动能否使气泡或液滴变形、破碎。</dd>
-        <dt>对应现象</dt><dd>湍流中的大气泡被撕碎（分散泡状流）；环状流气芯里液滴的最大尺寸；雾化。</dd>
-        <dt>物理机制</dt><dd><b>惯性效应</b>：流体有质量，要改变它的速度就需要力；绕过气泡的流体在迎流点减速、在两侧加速，按 Bernoulli 关系产生量级为 \(\tfrac12\rho U^2\) 的压力差，而且沿气泡表面分布不均，倾向于把气泡压扁或拉长。<b>表面张力</b>：界面变形会改变曲率，从而改变 Laplace 压力 \(\sim\sigma/L\)，倾向于恢复球形。两者竞争，比值决定结果：We ≪ 1 近球形；We ~ O(1) 明显变形；We 超过某个临界值破碎。</dd>
-        <dt>数学描述</dt><dd>\(\mathrm{We}=\rho U^2L/\sigma\)。ρ 取“推动变形的那一相”的密度：液中上升的气泡取 \(\rho_l\)（液体绕流），气流中的液滴取 \(\rho_g\)（气体冲击）。U 取两相的相对速度，L 取气泡或液滴直径。用半径还是直径会差一倍，引用临界值时必须对照定义。</dd>
-        <dt>符号与单位</dt><dd>ρ（kg/m³）；U（m/s）；L（m）；σ（N/m）；We 无量纲。</dd>
-        <dt>来源与推导</dt><dd>法向应力平衡中动压项 \(\rho U^2\) 与 \(\sigma/L\) 之比。为什么是 \(U^2\)：动压来自 Bernoulli 关系 \(p+\tfrac12\rho u^2=\)常数，压力变化正比于速度平方。</dd>
-        <dt>成立条件</dt><dd>惯性主导（Re ≫ 1）。黏性显著时还要看 Oh 或 Ca。</dd>
-        <dt>失效条件</dt><dd>临界 We 不是普适常数：液滴在气流中袋式破碎约在 We ≈ 12（经验值）；湍流中破碎用基于湍流速度脉动的 We（Hinze 理论）<span class="tag emp">临界值依赖定义与流动类型</span>。加热会降低 σ，电场会额外施加 \(\sim\tfrac12\varepsilon E^2\) 的法向电应力，此时只看 We 会低估变形；强烈蒸发还有反冲压力 \(\dot m^2/\rho_v\)。</dd>
-        <dt>与已学联系</dt><dd>课件第 99 页 Barnea 的最大稳定气泡直径 \(d_{\max}\)，本质是“湍流 We 等于临界值”的条件。</dd>
-        <dt>多相流中的应用</dt><dd>6.4 节用液滴的临界 We 推出环状流判据。</dd>
-      </dl>
-    </div>
-
-    <div class="concept" id="c21-ku">
-      <h4>7. Kutateladze 数 <span class="en">Kutateladze number</span></h4>
-      <dl>
-        <dt>定义</dt><dd>\(\mathrm{Ku}=\dfrac{\rho_g^{1/2}J_g}{\left[\sigma g(\rho_l-\rho_g)\right]^{1/4}}\)（课件第 97 页）。</dd>
-        <dt>为何需要</dt><dd>判断气流能否把液体（液滴或液膜）向上托住，从而维持环状流。</dd>
-        <dt>对应现象</dt><dd>竖直管中气速足够大时液膜向上爬；气速不够时液膜回落，变成搅混流。</dd>
-        <dt>物理机制</dt><dd>把分母改写：\(\sqrt{\sigma g\Delta\rho}=\Delta\rho g\,\ell_c\)，正是高度为一个毛细长度的液体元的静压。所以 \(\mathrm{Ku}^2=\rho_gJ_g^2/(\Delta\rho g\ell_c)\)：气流动压与“表面张力所能维持的最大液体元”的重量压力之比。</dd>
-        <dt>数学描述</dt><dd>环状流维持条件 \(\mathrm{Ku}\ge3.2\)（课件第 97 页），6.4 节推导给出约 3.1。</dd>
-        <dt>符号与单位</dt><dd>\(J_g\) 气相折算速度（m/s）；其余同上；Ku 无量纲。</dd>
-        <dt>来源与推导</dt><dd>液滴受力平衡加临界 We（6.4 节）。</dd>
-        <dt>成立条件</dt><dd>竖直上升流，常规尺寸管道（D 远大于 \(\ell_c\)）。</dd>
-        <dt>失效条件</dt><dd>小管径中液膜的影响和管径效应变强；有些研究者用基于液膜倒流的判据，结果依赖 D <span class="tag open">两种机理的适用范围仍有讨论</span>。</dd>
-        <dt>与已学联系</dt><dd>Ku 与管径无关：这是 Taitel 机理给出的一个可检验预测。</dd>
-        <dt>多相流中的应用</dt><dd>蒸发管中环状流起始点的估算（第 7 章）。</dd>
-      </dl>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 1-1：一个直径 0.5 mm 的气泡和一个直径 20 mm 的气泡在静水中上升，哪个更接近正球形？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">20 mm 的，因为大气泡更稳定</button>
+        <button type="button" class="opt" data-opt="b">0.5 mm 的，它的 Eo 远小于 1，表面张力占上风</button>
+        <button type="button" class="opt" data-opt="c">两个一样圆</button>
+      </div>
+      <div class="fb closed"><p>0.5 mm 气泡：\(\mathrm{Eo}=997\times9.81\times(5\times10^{-4})^2/0.0725\approx0.03\)，表面张力远强于浮力造成的上下压差，所以是正球。20 mm 气泡 Eo ≈ 54，浮力占上风，被压成底部平的球冠形。</p></div>
     </div>
   </section>
 
   <section class="sec" id="l21-mech">
-    <h3><span class="no">四</span>物理机制分析</h3>
-    <h4>4.1 多相流三大特征的物理来源</h4>
+    <h3><span class="no">四</span>物理机制：每种流型由哪股力维持</h3>
+    <h4>4.1 多相流三大特征从哪来</h4>
+    <p class="qhead">这一节要回答的问题：课件第 4–9 页的“不均匀、多值随机、不可逆”是三条独立的规律吗？</p>
+    <p class="oneline">一句话答案：不是。它们都来自同一件事：界面是一个能变形、能失稳的自由面。</p>
     <div class="read">
-      <p>课件第 4–9 页列出多相流的三个特征。它们不是三条独立的经验观察，而是同一个事实的三个侧面：界面是一个可以变形、可以失稳的自由面。</p>
-      <p><b>（1）时空不均匀性。</b>两相密度不同，重力和离心力会把它们分开（水平管中气在上、液在下；螺旋管中液在外侧，课件第 55 页）；横向力（升力、湍流弥散）让气泡在截面上重新分布。竖直上升流中，小气泡受剪切升力被推向壁面；竖直下降流中升力方向反转，气泡集中到管芯（课件第 34 页）<span class="tag ok">小球形气泡的剪切升力</span>。</p>
-      <p><b>（2）多值性与随机性。</b>课件第 6 页把随机性归因于“相界面微层结构内分子随机运动”。可以定量检验这一说法：热涨落引起的界面起伏幅度约为 \(\sqrt{k_BT/\sigma}\)，对 20 °C 甲醇约 0.42 nm，对水约 0.24 nm。这个幅度比宏观的气泡尺寸小六个数量级以上。所以分子运动最多提供“种子”；宏观上能看到的随机性，来自失稳机制把各种微小扰动（来流脉动、湍流、入口条件、残余气泡）指数放大。多值性则来自非线性系统的多稳态：同一组参数下可能存在不止一种稳定状态，系统落在哪一个取决于历史，这就是迟滞。</p>
-      <p><b>（3）不可逆性。</b>界面变形、破碎、聚并都伴随黏性耗散：聚并时释放的表面能 \(\sigma\Delta A\) 以毛细波和涡的形式耗散为热；破碎则需要流动提供能量。课件第 8 页称之为“熵增过程”。实际后果是路径依赖：升高流量和降低流量时，流型转变点往往不重合。</p>
+      <p><b>（1）不均匀。</b>两相密度不同，重力和离心力会把它们分开：水平管中气在上、液在下，螺旋管中液在外侧。横向的力还会让气泡在截面上重新分布：竖直<b>上升</b>流中，小气泡受到一种“剪切升力”被推向管壁；竖直<b>下降</b>流中这个力反向，气泡集中到管中心（课件第 34 页）<span class="tag ok">小球形气泡的剪切升力</span>。</p>
+      <p><b>（2）多值与随机。</b>课件第 6 页把随机性归因于“界面微层内分子的随机运动”。可以估算一下：分子热运动让界面起伏的幅度约为 \(\sqrt{k_BT/\sigma}\)，对甲醇约 0.42 nm，对水约 0.24 nm，比气泡尺寸小六个数量级以上。所以分子运动最多只提供“种子”，我们看到的随机性来自失稳机制把各种微小扰动（来流脉动、湍流、入口条件）不断放大。多值则是因为同一组参数下可能有不止一种稳定状态，系统停在哪一个取决于它是怎么走过来的，这叫迟滞。</p>
+      <p><b>（3）不可逆。</b>气泡变形、破碎、聚并都伴随黏性耗散：聚并时释放的表面能变成毛细波和涡，最后变成热。所以加大流量和减小流量时，流型转变点往往不在同一处。</p>
     </div>
     <h4>4.2 每种流型的主导力平衡</h4>
     <div class="tbl"><table>
-      <thead><tr><th>流型</th><th>维持它的力平衡</th><th>让它失稳的机制</th><th>主要无量纲数</th></tr></thead>
+      <thead><tr><th>流型</th><th>维持它的力平衡</th><th>打破它的机制</th><th>看哪个记分牌</th></tr></thead>
       <tbody>
-        <tr><td>泡状流</td><td>表面张力使气泡保持小而圆（\(d\lt d_{\rm crit}\sim\ell_c\)）；气泡稀疏，很少碰撞</td><td>含气率升高，气泡间距缩小，碰撞聚并频率陡增</td><td>α、Eo</td></tr>
-        <tr><td>分散泡状流</td><td>湍流把大气泡撕碎（\(d_{\max}\lt d_{\rm crit}\)），破碎速率压过聚并</td><td>液速下降，湍流不足以撕碎</td><td>湍流 We、Re</td></tr>
-        <tr><td>弹状流</td><td>管壁约束：大于管径的气泡只能沿轴向伸长，以 \(0.35\sqrt{gD}\) 上升</td><td>气量再增，气弹尾部液膜下落与气芯上冲剧烈冲突</td><td>Fr、Eo</td></tr>
-        <tr><td>搅混流</td><td>无稳定结构，介于气弹解体和环状流建立之间</td><td>（过渡流型）</td><td>Ku</td></tr>
-        <tr><td>环状流</td><td>气芯动压托住液膜和液滴，抵抗重力</td><td>低气速：液膜回落；高气速：液膜被撕裂、夹带</td><td>Ku、We</td></tr>
-        <tr><td>分层流（水平）</td><td>重力把轻相压在上方，界面平整</td><td>气液速度差引起 Kelvin–Helmholtz 波增长（第 2 讲）</td><td>Fr、Martinelli X</td></tr>
-        <tr><td>微通道流型</td><td>表面张力主导，重力可忽略（Eo ≪ 1）；气泡被壁面约束成长气泡</td><td>惯性增大到 We ~ O(1) 后出现环状或“平行流”</td><td>Eo、We、Ca</td></tr>
+        <tr><td>泡状流</td><td>表面张力让小气泡保持圆形；气泡稀疏，很少相碰</td><td>气多了，气泡挤在一起，碰撞合并</td><td>α、Eo</td></tr>
+        <tr><td>分散泡状流</td><td>液体湍流不断把大气泡打碎</td><td>液速下降，湍流不够强</td><td>湍流 We</td></tr>
+        <tr><td>弹状流</td><td>管壁限制：比管径还大的气泡只能往长里长，以 \(0.35\sqrt{gD}\) 上升</td><td>气再多，气弹被冲破</td><td>Fr、Eo</td></tr>
+        <tr><td>搅混流</td><td>没有稳定结构，是气弹解体与环状流建立之间的过渡</td><td>（过渡流型）</td><td>Ku</td></tr>
+        <tr><td>环状流</td><td>气芯的冲劲托住液膜和液滴，抵抗重力</td><td>气速低则液膜回落；气速很高则液膜被撕成雾</td><td>Ku、We</td></tr>
+        <tr><td>分层流（水平管）</td><td>重力把液体压在下面，界面平整</td><td>气液速度差使界面起波并失控（第 2 讲）</td><td>Fr、X</td></tr>
+        <tr><td>微通道中的流型</td><td>表面张力压倒重力（Eo ≪ 1），气泡被管壁挤成长条</td><td>惯性增大到 We ~ 1 后变为环状或平行流</td><td>Eo、We</td></tr>
       </tbody>
     </table></div>
     <div class="read">
-      <p>用这张表可以回答“同样流量为何流型不同”：</p>
+      <p>用这张表能回答“同样流量，为什么不同管子流型不同”：</p>
       <ul>
-        <li><b>竖直上升 vs 水平：</b>竖直时重力沿管轴，只影响两相相对速度，不造成横向分离，所以没有分层流；水平时重力垂直于流动，横向分层是首先出现的结构（课件第 37–40 页）。</li>
-        <li><b>竖直上升 vs 下降：</b>下降流中浮力与流动方向相反，液膜在重力作用下自然沿壁下流，于是出现上升流中没有的“下降液膜流型”；气弹也更稳定（课件第 34–35 页）。</li>
-        <li><b>常规管 vs 微通道：</b>D = 0.5 mm 时空气–水的 Eo ≈ 0.034，重力几乎不起作用，分层流不存在，流型图也几乎不随方向变化（课件第 29–31 页）。</li>
-        <li><b>倾斜管：</b>只要偏离水平几度，重力沿管轴的分量就足以改变液体滞留量。课件第 45 页：−10° 向下时多为分层流，+10° 向上时转为间歇流。</li>
-        <li><b>受热管：</b>沿程不断产汽，干度 x 沿管长增加，流型随位置依次演变；热流越大，沸腾起点越靠近入口（课件第 23–26 页）。这里流型由“位置”而不是“工况”决定，详见第 7 章。</li>
+        <li><b>竖直上升 vs 水平</b>：竖直时重力沿管轴，只让气体比液体跑得快，不会把两相上下分开，所以没有分层流；水平时重力垂直于流动，最先出现的就是分层。</li>
+        <li><b>竖直上升 vs 下降</b>：下降流中液体会自己沿管壁流下去，出现上升管中没有的“下降液膜流”（第 4 讲第三节）。</li>
+        <li><b>常规管 vs 微通道</b>：0.5 mm 的管子比毛细长度 2.7 mm 还细，Eo ≈ 0.03，重力几乎不起作用，流型图也几乎不随管子朝向变化（课件第 29–31 页）。</li>
+        <li><b>倾斜管</b>：偏离水平几度，重力沿管轴的分量就会改变管里的存液量：−10° 向下多为分层流，+10° 向上多为间歇流（课件第 45 页）。</li>
       </ul>
     </div>
-    <h4>4.3 气固流态化：曳力与重力的竞争</h4>
+    <h4>4.3 气固流态化：曳力与重力的比赛</h4>
     <div class="read">
-      <p>课件第 63–77 页的气固流型可以用一个更简单的力平衡串起来。颗粒受到气流曳力和重力（减浮力）。表观气速 \(u_g\) 低于最小流化速度 \(u_{mf}\) 时，曳力不足以托起颗粒，床层是固定床，压降随气速上升；达到 \(u_{mf}\)，床层压降恰好等于单位截面上颗粒的有效重量，床层开始流化；继续增大气速，多余的气体以气泡形式穿过床层（鼓泡床），气泡长到接近床径时形成节涌；气速接近单颗粒终端速度 \(u_t\) 时，颗粒开始被带出（快速床、气力输送）。所以 \(u_{mf}\) 和 \(u_t\) 是气固流型的两个“锚点”，6.5 节从力平衡推导它们。</p>
+      <p>颗粒受到气流的曳力和自身重力。气速低于最小流化速度 \(u_{mf}\) 时颗粒不动（固定床）；达到 \(u_{mf}\) 时整个床层被托起；继续加大气速，多余的气体以气泡形式穿过床层；气速接近单个颗粒的带出速度 \(u_t\) 时，颗粒被吹走。所以 \(u_{mf}\) 和 \(u_t\) 是气固流型的两个锚点，6.5 节推导它们，七种流化流型在第 4 讲第七节逐一讲。</p>
+    </div>
+    <div class="quiz" data-answer="c">
+      <p class="q">小题 1-2：同一组较小的气、液流量，竖直上升管中是弹状流，水平管中却是分层流。最根本的原因是？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">水平管中表面张力更大</button>
+        <button type="button" class="opt" data-opt="b">水平管中气体密度更大</button>
+        <button type="button" class="opt" data-opt="c">重力方向不同：水平管中重力垂直于流动，直接把两相上下分开</button>
+      </div>
+      <div class="fb closed"><p>流体和流量都没变，变的只是重力相对流动的方向。竖直管中重力沿管轴，只造成两相的轴向相对运动；水平管中重力垂直于流动，惯性不足时（Fr 小）重力直接把气压到上面、液沉到下面。</p></div>
     </div>
   </section>
 
   <section class="sec" id="l21-model">
-    <h3><span class="no">五</span>数学模型建立：预测流型需要哪三件东西</h3>
+    <h3><span class="no">五</span>预测流型需要哪三件东西</h3>
     <div class="read">
-      <p>流型预测没有一个“流型方程”可解，它由三部分组成：</p>
+      <p>流型没有一个“方程”可以直接解。预测它要三件东西：</p>
       <ol>
-        <li><b>坐标</b>：用量纲分析找出控制流型的全部无量纲数，并选出能让数据“塌缩”的组合（6.1 节）。</li>
-        <li><b>边界</b>：对每一条边界找出失稳机理，写出对应的力平衡或几何条件，得到判据（6.2–6.5 节；更系统的稳定性分析在第 2 讲）。</li>
-        <li><b>判别</b>：用相指示函数统计（概率密度、功率谱）客观地标定实验中的流型，再与判据比较。</li>
+        <li><b>坐标</b>：用量纲分析找出控制流型的所有无量纲数，选出合适的两个当坐标（6.1 节）。</li>
+        <li><b>边界</b>：对每一条边界找出“哪股力的平衡被打破”，写成判据（6.2–6.5 节；更系统的稳定性分析在第 2 讲）。</li>
+        <li><b>判别</b>：用探针信号的统计分布（3.1 节）客观地判断实验中的流型，再和判据对照。</li>
       </ol>
-      <p>下面的推导都基于这些共同假设：充分发展、绝热、牛顿流体、光滑管壁、统计平稳。每个推导结束时会说明哪条假设最先失效。</p>
+      <p>下面的推导都假设：流动充分发展、不加热、牛顿流体、管壁光滑、统计上稳定。每个推导最后都会说明哪条假设最先失效。</p>
     </div>
   </section>
 
@@ -994,12 +999,14 @@ flowchart LR
 
     <div class="deriv" id="d21-pi">
       <h4>6.1 流型图坐标的量纲分析</h4>
+      <p class="qhead">这一节要回答的问题：流型图的两个坐标应该怎样选，才能从空气–水推广到别的流体和管径？</p>
+      <p class="oneline">一句话答案：决定流型的变量有十来个，π 定理把它们压缩成几个无量纲数；二维流型图只是其中两个，其余几个保持不变时图才通用。坐标越贴近真实机理（例如 Hewitt–Roberts 用的动量通量），图越能跨工况使用。</p>
       <ol class="steps">
         <li><div><p><b>研究对象。</b>竖直上升、绝热、充分发展的气液两相流，管径 D。要问的是：流型由哪些独立参数决定？</p></div></li>
         <li><div><p><b>基本原理：Buckingham π 定理。</b>物理规律不能依赖单位的选择。若一个关系涉及 n 个有量纲变量，它们包含 k 个独立基本量纲，则该关系可以改写为 n − k 个独立无量纲数之间的关系。</p></div></li>
         <li><div><p><b>列出变量。</b>\(J_g,J_l\)（m/s），\(\rho_g,\rho_l\)（kg/m³），\(\mu_g,\mu_l\)（Pa·s），σ（N/m），g（m/s²），D（m），共 n = 9 个；基本量纲 M、L、T，k = 3。于是有 6 个独立无量纲数。</p></div></li>
         <li><div><p><b>构造一组无量纲数。</b>取 \(\rho_l,g,D\) 为重复变量（它们恰好包含 M、L、T 且相互独立），得到</p>
-          \[ \mathrm{Fr}_g=\frac{J_g}{\sqrt{gD}},\quad \mathrm{Fr}_l=\frac{J_l}{\sqrt{gD}},\quad \frac{\rho_g}{\rho_l},\quad \frac{\mu_g}{\mu_l},\quad \mathrm{Eo}=\frac{\Delta\rho\,gD^2}{\sigma},\quad N_f=\frac{\rho_l\sqrt{gD^3}}{\mu_l}. \]
+          \[ \begin{gathered} \mathrm{Fr}_g=\frac{J_g}{\sqrt{gD}},\quad \mathrm{Fr}_l=\frac{J_l}{\sqrt{gD}},\quad \frac{\rho_g}{\rho_l},\\ \frac{\mu_g}{\mu_l},\quad \mathrm{Eo}=\frac{\Delta\rho\,gD^2}{\sigma},\quad N_f=\frac{\rho_l\sqrt{gD^3}}{\mu_l}. \end{gathered} \]
           <p>前两个是两相各自的 Froude 数；Eo 衡量浮力与表面张力；\(N_f\) 是“黏度数”，衡量重力驱动的惯性与黏性之比。</p></div></li>
         <li><div><p><b>说明省略的变量。</b>壁面润湿性（接触角）、粗糙度、入口长度 L/D、加热（Jakob 数）都被假设不重要。它们一旦重要，就各自增加一个无量纲数。</p></div></li>
         <li><div><p><b>关键结论。</b>流型 = \(\mathcal R(\mathrm{Fr}_g,\mathrm{Fr}_l,\rho_g/\rho_l,\mu_g/\mu_l,\mathrm{Eo},N_f)\)。一张以 \((J_g,J_l)\) 为坐标、用常压空气–水在 D = 25 mm 管中测得的流型图，等于把后四个数固定在某组值上的二维切片。换管径时 Eo 和 \(N_f\) 同时改变，换工质或压力时密度比也变，切片就换了，边界自然移动。</p></div></li>
@@ -1012,10 +1019,13 @@ flowchart LR
 
     <div class="deriv" id="d21-bs">
       <h4>6.2 泡状流 → 弹状流：临界含气率与边界方程</h4>
+      <p class="qhead">这一节要回答的问题：泡状流在什么流量下变成弹状流？</p>
+      <p class="oneline">一句话答案：气泡挤到含气率约 0.25 时开始频繁合并。把“α = 0.25”和“气泡比液体快一个固定的上升速度”联立，就得到流量平面上的一条直线。</p>
+      <div class="note link"><b>先用数字走一遍</b><p>空气–水，单个气泡相对液体的上升速度约 0.25 m/s。取 α = 0.25：气泡真实速度 \(v_g=J_g/0.25=4J_g\)，液体真实速度 \(v_l=J_l/0.75\)。要求两者相差 0.25 m/s：\(4J_g-J_l/0.75=0.25\)，两边乘 0.75 整理得 \(J_l=3J_g-0.1875\)（单位 m/s）。下面的推导只是把这几个数字换成符号。</p></div>
       <ol class="steps">
         <li><div><p><b>研究对象。</b>竖直上升的泡状流，气泡尺寸相近，直径 d。问题：含气率达到多少时聚并会主导，这个含气率对应怎样的 \((J_g,J_l)\)？</p></div></li>
         <li><div><p><b>几何模型。</b>把气泡理想化为排在边长 s 的立方点阵上，每个点阵元胞 \(s^3\) 中一个气泡：</p>
-          \[ \alpha=\frac{\pi d^3/6}{s^3}=\frac{\pi}{6}\left(\frac{d}{s}\right)^3\quad\Longrightarrow\quad \frac{s}{d}=\left(\frac{\pi}{6\alpha}\right)^{1/3}. \]</div></li>
+          \[ \begin{gathered} \alpha=\frac{\pi d^3/6}{s^3}=\frac{\pi}{6}\left(\frac{d}{s}\right)^3\\ \Longrightarrow\quad \frac{s}{d}=\left(\frac{\pi}{6\alpha}\right)^{1/3}. \end{gathered} \]</div></li>
         <li><div><p><b>代入数值。</b>α = 0.10 时 s/d = 1.74；α = 0.25 时 s/d = 1.28，相邻气泡之间的空隙只剩 0.28d；α = π/6 ≈ 0.52 时气泡相互接触（立方堆积的上限）。气泡上升时有量级为 d 的横向摆动，空隙小到 0.3d 以下时碰撞几乎不可避免。所以临界含气率在 0.25–0.3 之间 <span class="tag approx">几何论证给出量级</span>。Taitel 等取 \(\alpha_{\rm cr}=0.25\)（课件第 100 页）。</p></div></li>
         <li><div><p><b>运动学关系（第 1 章）。</b>需要把 α 与流量联系起来。由 \(v_g=J_g/\alpha\)、\(v_l=J_l/(1-\alpha)\)，并假设气泡群相对液体以单个气泡的上升速度 \(U_0\) 运动（滑移速度 \(v_g-v_l=U_0\)）：</p>
           \[ \frac{J_g}{\alpha}-\frac{J_l}{1-\alpha}=U_0. \]</div></li>
@@ -1029,7 +1039,7 @@ flowchart LR
         <li><div><p><b>最终边界方程。</b>代入 \(\alpha_{\rm cr}=0.25\)，\((1-\alpha_{\rm cr})\times1.53=1.15\)：</p>
           <div class="eq-key">\[ J_l=3.0\,J_g-1.15\left[\frac{g(\rho_l-\rho_g)\sigma}{\rho_l^2}\right]^{1/4} \]</div>
           <p>这就是课件第 100 页的边界方程（倾斜管中浮力只有沿管轴的分量起作用，课件乘了 sin β；竖直管 sin β = 1）。</p></div></li>
-        <li><div><p><b>量纲检查。</b>\([g\Delta\rho\sigma/\rho_l^2]^{1/4}\)：(m/s²·kg/m³·kg/s²·m⁶/kg²)^{1/4} = (m⁴/s⁴)^{1/4} = m/s，与 \(J_l\)、\(J_g\) 一致。</p></div></li>
+        <li><div><p><b>量纲检查。</b>\([g\Delta\rho\sigma/\rho_l^2]^{1/4}\)：(m/s²·kg/m³·kg/s²·m⁶/kg²)<sup>1/4</sup> = (m⁴/s⁴)<sup>1/4</sup> = m/s，与 \(J_l\)、\(J_g\) 一致。</p></div></li>
         <li><div><p><b>物理意义与极限检验。</b>在 \((J_g,J_l)\) 平面上这是斜率为 3 的直线：要在加气的同时把 α 压在 0.25 以下，液体必须以三倍速度增加来稀释气体。高液速极限 \(J\gg U_0\)：边界趋于 \(J_g/(J_g+J_l)=0.25\)，即 β = α = 0.25，回到无滑移，合理。\(J_l=0\) 时 \(J_g=0.25U_0\)，空气–水约 0.06 m/s。</p></div></li>
         <li><div><p><b>局限。</b>假设气泡尺寸均匀、截面分布均匀（实际有壁面峰）；忽略高液速下湍流破碎维持的分散泡状流（课件第 99 页，第 2 讲）；还忽略了管径的影响。Taitel 等（1980）指出，若 Taylor 气弹的上升速度 \(0.35\sqrt{gD}\) 小于 \(U_0\)，小气泡会追上前方气弹的尾部而被吞并，低液速下的泡状流不能稳定存在。由 \(0.35\sqrt{gD}=U_0\) 得临界管径</p>
           \[ D_{\rm crit}=19\left[\frac{(\rho_l-\rho_g)\sigma}{\rho_l^2g}\right]^{1/2}, \]
@@ -1066,6 +1076,8 @@ flowchart LR
 
     <div class="deriv" id="d21-tb">
       <h4>6.3 Taylor 气弹的上升速度与表面张力极限</h4>
+      <p class="qhead">这一节要回答的问题：竖直管里的长气泡（Taylor 气弹）以多快的速度上升？</p>
+      <p class="oneline">一句话答案：站在气弹上看，液体绕过它圆圆的头部往下流。对头部表面写 Bernoulli 方程，得到 \(U\approx0.35\sqrt{gD}\)，与气弹长度无关。管子太细时，表面张力会把它完全卡住。</p>
       <ol class="steps">
         <li><div><p><b>研究对象。</b>竖直管中静止液体里的一个长气泡（长度大于约 1.5D），液体黏度低，管径远大于毛细长度。</p></div></li>
         <li><div><p><b>量纲分析。</b>\(U_{TB}=f(g,D,\rho_l,\rho_g,\mu_l,\sigma)\)，7 个变量、3 个量纲，得 \(U_{TB}/\sqrt{gD}=F(\mathrm{Eo},N_f,\rho_g/\rho_l)\)。在无黏、无表面张力、\(\rho_g/\rho_l\to0\) 的极限下 F 趋于常数 C，于是 \(U_{TB}=C\sqrt{gD}\)：气弹的 Froude 数是常数。</p></div></li>
@@ -1125,6 +1137,8 @@ flowchart LR
 
     <div class="deriv" id="d21-ku">
       <h4>6.4 环状流维持条件：Kutateladze 判据</h4>
+      <p class="qhead">这一节要回答的问题：气速要多大，竖直管里才能维持环状流？</p>
+      <p class="oneline">一句话答案：气流必须托得住从液膜上撕下来的最大液滴。令曳力等于液滴重力，再用 We 判据定出最大液滴尺寸，管径和液滴直径都消掉了，结果是 Ku ≥ 3.1–3.2。</p>
       <ol class="steps">
         <li><div><p><b>研究对象与机理假设。</b>竖直上升流中，高速气芯从液膜上夹带液滴。Taitel 等（1980）的论点：只有当气流能把夹带出的最大液滴托住向上运动时，液体才能整体向上输送，环状流才能维持；否则液滴回落、液膜堆积，结构退化为搅混流。</p></div></li>
         <li><div><p><b>力平衡（牛顿第二定律，液滴恰好悬浮）。</b>直径 d 的液滴所受曳力等于重力减浮力：</p>
@@ -1136,9 +1150,9 @@ flowchart LR
         <li><div><p><b>最大液滴由 We 决定。</b>气流动压试图把液滴撕碎，表面张力维持它。液滴 We 超过临界值 k 就破碎，所以</p>
           \[ d_{\max}=\frac{k\,\sigma}{\rho_gJ_g^2}. \]</div></li>
         <li><div><p><b>代入消去 d。</b></p>
-          \[ J_g^2=\frac{4(\rho_l-\rho_g)g}{3C_D\rho_g}\cdot\frac{k\sigma}{\rho_gJ_g^2}\quad\Longrightarrow\quad J_g^4=\frac{4k}{3C_D}\,\frac{\sigma g(\rho_l-\rho_g)}{\rho_g^2}. \]</div></li>
+          \[ \begin{gathered} J_g^2=\frac{4(\rho_l-\rho_g)g}{3C_D\rho_g}\cdot\frac{k\sigma}{\rho_gJ_g^2}\\ \Longrightarrow\quad J_g^4=\frac{4k}{3C_D}\,\frac{\sigma g(\rho_l-\rho_g)}{\rho_g^2}. \end{gathered} \]</div></li>
         <li><div><p><b>写成无量纲形式。</b>两边开四次方：</p>
-          <div class="eq-key">\[ \mathrm{Ku}=\frac{\rho_g^{1/2}J_g}{\left[\sigma g(\rho_l-\rho_g)\right]^{1/4}}=\left(\frac{4k}{3C_D}\right)^{1/4} \]</div></div></li>
+          <div class="eq-key">\[ \begin{gathered} \mathrm{Ku}=\frac{\rho_g^{1/2}J_g}{\left[\sigma g(\rho_l-\rho_g)\right]^{1/4}}\\ =\left(\frac{4k}{3C_D}\right)^{1/4} \end{gathered} \]</div></div></li>
         <li><div><p><b>代入数值。</b>取 k ≈ 30、\(C_D\approx0.44\)，Ku ≈ 3.1；课件第 97 页给出 3.2。四次方根让结果对不确定参数很不敏感：k 从 30 降到 20，Ku 只从 3.09 降到 2.79。</p></div></li>
         <li><div><p><b>量纲检查。</b>分子 \(\rho_g^{1/2}J_g\)：kg^{1/2}·m^{−1/2}·s^{−1}；分母 \((\sigma g\Delta\rho)^{1/4}\)：(kg·s⁻²·m·s⁻²·kg·m⁻³)^{1/4} = kg^{1/2}·m^{−1/2}·s^{−1}。一致。</p></div></li>
         <li><div><p><b>物理意义。</b>判据中没有 D：转变由气流动压 \(\rho_gJ_g^2\) 是否超过 \(\mathrm{Ku}^2\sqrt{\sigma g\Delta\rho}\) 决定。空气–水约需 \(J_g\approx15\) m/s，7 MPa 汽–水只需约 1.7 m/s（第七部分案例 2），因为气相密度大 30 倍。这也从理论上解释了 6.1 节第 7 步动量通量坐标为什么好用。</p></div></li>
@@ -1148,10 +1162,12 @@ flowchart LR
 
     <div class="deriv" id="d21-fl">
       <h4>6.5 气固流态化的两个特征速度</h4>
+      <p class="qhead">这一节要回答的问题：从下往上吹一床颗粒，气速多大时颗粒开始“浮”起来，多大时被吹走？</p>
+      <p class="oneline">一句话答案：床层压降等于颗粒层重量时颗粒开始悬浮，对应最小流化速度 \(u_{mf}\)；单个颗粒受的曳力等于它的重量时颗粒被吹出床层，对应带出速度 \(u_t\)。流化床工作在两者之间。</p>
       <ol class="steps">
         <li><div><p><b>研究对象。</b>直径 \(d_p\)、密度 \(\rho_p\) 的球形颗粒，处在密度 \(\rho_f\)、黏度 μ 的上升气流中。</p></div></li>
         <li><div><p><b>单颗粒带出速度 \(u_t\)：力平衡。</b>颗粒悬停时曳力等于重力减浮力：</p>
-          \[ \tfrac12C_D\rho_fu_t^2\frac{\pi d_p^2}{4}=\frac{\pi d_p^3}{6}(\rho_p-\rho_f)g\quad\Longrightarrow\quad u_t=\sqrt{\frac{4d_p(\rho_p-\rho_f)g}{3C_D\rho_f}}. \]</div></li>
+          \[ \begin{gathered} \tfrac12C_D\rho_fu_t^2\frac{\pi d_p^2}{4}=\frac{\pi d_p^3}{6}(\rho_p-\rho_f)g\\ \Longrightarrow\quad u_t=\sqrt{\frac{4d_p(\rho_p-\rho_f)g}{3C_D\rho_f}}. \end{gathered} \]</div></li>
         <li><div><p><b>三个阻力区。</b>\(C_D\) 依赖颗粒雷诺数 \(\mathrm{Re}_p=\rho_fu_td_p/\mu\)：</p>
           <ul>
             <li>Stokes 区 \(C_D=24/\mathrm{Re}_p\)（\(\mathrm{Re}_p\lt0.4\)）：\(u_t=\dfrac{d_p^2(\rho_p-\rho_f)g}{18\mu}\) <span class="tag ok">Stokes 解</span>。</li>
@@ -1161,7 +1177,7 @@ flowchart LR
         <li><div><p><b>最小流化速度 \(u_{mf}\)：守恒律。</b>床层刚流化时，床层压降等于单位截面上颗粒的有效重量（课件第 64 页）：</p>
           \[ \frac{\Delta p}{L_{mf}}=(1-\varepsilon_{mf})(\rho_p-\rho_f)g. \]</div></li>
         <li><div><p><b>床层阻力：Ergun 方程</b> <span class="tag emp">半经验</span>：</p>
-          \[ \frac{\Delta p}{L}=150\frac{(1-\varepsilon)^2}{\varepsilon^3}\frac{\mu U}{d_p^2}+1.75\frac{1-\varepsilon}{\varepsilon^3}\frac{\rho_fU^2}{d_p}. \]
+          \[ \begin{aligned} \frac{\Delta p}{L}&=150\frac{(1-\varepsilon)^2}{\varepsilon^3}\frac{\mu U}{d_p^2}\\ &\quad+1.75\frac{1-\varepsilon}{\varepsilon^3}\frac{\rho_fU^2}{d_p}. \end{aligned} \]
           <p>第一项是颗粒间隙中的黏性摩擦（Kozeny–Carman），第二项是惯性损失。</p></div></li>
         <li><div><p><b>小颗粒极限（黏性项主导）。</b>令两式相等、只保留第一项：</p>
           \[ u_{mf}=\frac{\varepsilon_{mf}^3}{150(1-\varepsilon_{mf})}\,\frac{d_p^2(\rho_p-\rho_f)g}{\mu}. \]
@@ -1177,15 +1193,15 @@ flowchart LR
   </section>
 
   <section class="sec" id="l21-cases">
-    <h3><span class="no">七</span>典型案例</h3>
+    <h3><span class="no">七</span>典型案例与估算器</h3>
     <h4>案例 1　空气–水，竖直上升管 D = 25 mm，\(J_l=0.3\) m/s</h4>
     <div class="read">
       <p><b>已知</b>：\(\rho_l=997\) kg/m³，\(\rho_g=1.2\) kg/m³，σ = 0.0725 N/m，g = 9.81 m/s²。<b>求</b>：泡状→弹状与环状流的转变气速，并判断 \(J_g=0.05、0.5、20\) m/s 时的流型。</p>
       <ol>
-        <li>小气泡上升速度：\[U_0=1.53\,[9.81\times995.8\times0.0725/997^2]^{1/4}=0.250\ \mathrm{m/s}\]</li>
-        <li>泡—弹边界：\[J_g=\frac{J_l+1.15[\cdots]^{1/4}}{3}=\frac{0.3+0.1875}{3}=0.162\ \mathrm{m/s}\]</li>
-        <li>环状流起始：\[J_g=\frac{3.1\,(0.0725\times9.81\times995.8)^{1/4}}{\sqrt{1.2}}=14.6\ \mathrm{m/s}\]</li>
-        <li>管径检查：\[D_{\rm crit}=19\left[\frac{995.8\times0.0725}{997^2\times9.81}\right]^{1/2}=0.052\ \mathrm{m}\gt0.025\ \mathrm{m}\]</li>
+        <li>小气泡上升速度：\[\begin{gathered} U_0=1.53\,[9.81\times995.8\times0.0725/997^2]^{1/4}\\ =0.250\ \mathrm{m/s} \end{gathered}\]</li>
+        <li>泡—弹边界：\[\begin{gathered} J_g=\frac{J_l+1.15[\cdots]^{1/4}}{3}\\ =\frac{0.3+0.1875}{3}=0.162\ \mathrm{m/s} \end{gathered}\]</li>
+        <li>环状流起始：\[\begin{gathered} J_g=\frac{3.1\,(0.0725\times9.81\times995.8)^{1/4}}{\sqrt{1.2}}\\ =14.6\ \mathrm{m/s} \end{gathered}\]</li>
+        <li>管径检查：\[\begin{gathered} D_{\rm crit}=19\left[\frac{995.8\times0.0725}{997^2\times9.81}\right]^{1/2}\\ =0.052\ \mathrm{m}\gt0.025\ \mathrm{m} \end{gathered}\]</li>
         <li>由滑移关系解 α：\(J_g=0.05\) 时 α = 0.086；0.5 时 α = 0.55；20 m/s 时 Ku = 4.2 &gt; 3.1。</li>
       </ol>
       <p><b>结论</b>：\(J_g=0.05\) m/s 时含气率低于 0.25，但管径小于 \(D_{\rm crit}\)，按 Taitel 理论低液速泡状流不稳定，预期为泡—弹过渡；0.5 m/s 为弹状或搅混流；20 m/s 为环状流。两个判据在第一种工况下给出不同答案，提醒我们每个判据都有自己的前提。</p>
@@ -1230,79 +1246,80 @@ flowchart LR
     </div>
   </section>
 
-  <section class="sec" id="l21-research">
-    <h3><span class="no">八</span>科研应用：把流型方法用到针尖放电气泡上</h3>
-    <h4>8.1 管内流型图为什么不能直接用</h4>
-    <div class="read">
-      <p>针尖气泡没有管壁约束，也就没有 Taylor 气弹机制；系统没有被强加的 \((J_g,J_l)\)，气体来自放电加热造成的汽化和分解，而不是外部注气；控制输入是电学量（电压、脉冲能量、重复频率）和几何量（针尖半径、间隙）。所以 6.2–6.4 节的判据一个都不能照搬。</p>
-      <p>能迁移的是方法：主导力分析 → π 定理选坐标 → 用信号统计客观分类 → 为每条边界找机理。</p>
-    </div>
-    <h4>8.2 一个可检验的研究方案 <span class="tag open">建议，待实验检验</span></h4>
+<section class="sec" id="l21-research">
+    <h3><span class="no">八</span>和你课题的联系：把“流型方法”用到针尖气泡上</h3>
+    <p class="qhead">这一节要回答的问题：管道流型图对针尖放电气泡有什么用？</p>
+    <p class="oneline">一句话答案：流型图本身用不上（没有管壁、没有给定的气液流量），但做流型研究的方法完全可以搬过来：列出主导力，组成无量纲数，用信号统计客观分类，再为每条边界找机理。</p>
     <div class="read">
       <ol>
-        <li><b>列出力学子问题的变量。</b>脉冲沉积进气泡的能量 \(E_p\)、脉宽 \(\tau_p\)、重复频率 f、针尖半径 \(r_t\)、环境压力 \(p_\infty\)、\(\rho_l\)、\(\mu_l\)、σ、g：9 个变量、3 个量纲，6 个无量纲数。电学（ε、\(\sigma_e\)）和热学（\(h_{lv}\)、过冷度）参数之后再加入。</li>
-        <li><b>选特征尺度。</b>能量等效半径 \(R_E=\left(\dfrac{3E_p}{4\pi p_\infty}\right)^{1/3}\)：若沉积能量全部转为克服环境压力做的功，气泡能长到的半径。Rayleigh 塌缩时间 \(t_R=0.915\,R_E\sqrt{\rho_l/p_\infty}\) <span class="tag ok">Rayleigh 塌缩解</span>。</li>
-        <li><b>候选坐标。</b>\(R_E/r_t\)（气泡与针尖的尺度比，决定附着几何）；\(\mathrm{Bo}=\rho_lgR_E^2/\sigma\)（浮力能否使气泡脱离）；\(p_\infty R_E/\sigma\)（环境压力与表面张力）；\(\tau_p/t_R\)（能量是“瞬时”注入还是边注入边膨胀）；\(f\,t_R\)（下一个脉冲到来时上一个气泡是否还在）；\(\mathrm{Oh}=\mu_l/\sqrt{\rho_l\sigma R_E}\)。</li>
-        <li><b>示例量级。</b>假设每个脉冲有 1 mJ 进入气泡（上限估计，实际比例需测量）：\(R_E\approx1.3\) mm，\(t_R\approx110\) μs。重复频率 1 kHz 时 \(f\,t_R\approx0.1\)，气泡在下个脉冲前基本塌缩；10 kHz 时 \(f\,t_R\approx1\)，相邻脉冲的气泡相互重叠。后一种情况下系统有“记忆”，最可能出现 4.1 节说的多值性和迟滞。</li>
-        <li><b>客观分类。</b>对每个脉冲从高速图像提取 \(R(t)\)、最大半径、脱离时刻，统计其概率密度。分布由单峰变成双峰的位置，就是两种行为模式共存的区域（类比图 2-1 中弹状流的双峰）。</li>
-        <li><b>迟滞检验。</b>电压（或频率）先升后降扫描，记录行为模式。若升降两条路径的转变点不重合，说明残余气体或局部加热造成了历史依赖。这一点决定后续建模能否用“每个脉冲独立”的假设。</li>
-        <li><b>为每条边界找机理。</b>就像 Taitel 为每条流型边界找到一个力平衡，观察到的每条行为边界都应对应一个可写成方程的机理（浮力脱离、界面失稳、电应力拉伸），并用独立实验验证。</li>
+        <li><b>列出变量。</b>力学部分：每个脉冲进入气泡的能量 \(E_p\)、脉宽 \(\tau_p\)、重复频率 f、针尖半径 \(r_t\)、环境压力 \(p_\infty\)、液体密度、黏度、表面张力、g。9 个变量、3 个量纲，可组成 6 个无量纲数。</li>
+        <li><b>选特征尺度。</b>能量等效半径 \(R_E=\left(\frac{3E_p}{4\pi p_\infty}\right)^{1/3}\)：脉冲能量全部用来推开环境压力时气泡能长到多大；Rayleigh 塌缩时间 \(t_R=0.915R_E\sqrt{\rho_l/p_\infty}\)：这么大的空泡塌缩要多久 <span class="tag ok">Rayleigh 解</span>。</li>
+        <li><b>一个最可能起作用的数：\(f\,t_R\)。</b>它回答“下一个脉冲来时，上一个气泡还在不在”。假设每个脉冲有 1 mJ 进入气泡（上限估计，需实测），\(R_E\approx1.3\) mm、\(t_R\approx110\) μs：1 kHz 时 \(f\,t_R\approx0.1\)，气泡基本来得及消失；10 kHz 时 \(f\,t_R\approx1\)，相邻脉冲的气泡相互重叠，系统有了“记忆”，最可能出现 4.1 节说的多值和迟滞 <span class="tag open">待实验检验</span>。</li>
+        <li><b>客观分类。</b>对每个脉冲从高速图像提取最大半径、脱离时刻，统计分布；分布从单峰变成双峰的地方，就是两种行为共存的区域（类比图 2-1 中弹状流的双峰）。</li>
+        <li><b>检验迟滞。</b>把电压或频率先升后降扫一遍，看行为转变点是否重合。</li>
       </ol>
     </div>
   </section>
 
   <section class="sec" id="l21-errors">
-    <h3><span class="no">九</span>常见错误与理论局限</h3>
+    <h3><span class="no">九</span>常见误解</h3>
     <div class="read">
       <ol>
-        <li><b>把流型边界当成一条清晰的线。</b>边界是过渡带（课件第 28 页），在带内同一工况可能交替出现两种结构。</li>
-        <li><b>跨工质、管径、方向直接套用流型图。</b>6.1 节说明二维图只是六维空间的一个切片。至少要换用合适的坐标（动量通量、Baker 修正），最好用机理判据交叉检验。</li>
-        <li><b>把折算速度当成真实速度。</b>\(v_g=J_g/\alpha\)。在 α = 0.1 的泡状流中，气泡真实速度是折算速度的 10 倍。</li>
-        <li><b>认为流型只由当地参数决定。</b>入口段、加热历史、迟滞都会让同一组当地参数对应不同流型。</li>
-        <li><b>把经验修正当成物理定律。</b>Baker 的 λ、ψ，Harmathy 的 1.53，Ergun 的 150 和 1.75 都是拟合值，外推需谨慎。</li>
-        <li><b>在微通道中仍按重力思维分析。</b>Eo ≪ 1 时浮力退场，表面张力、黏性和润湿性主导。</li>
+        <li><b>把流型边界当成一条清晰的线。</b>它是过渡带，带内两种结构可能交替出现。</li>
+        <li><b>跨流体、跨管径、跨方向直接套用流型图。</b>二维图只是高维参数空间的一个切片（6.1 节）。</li>
+        <li><b>把折算速度当真实速度。</b>\(v_g=J_g/\alpha\)：α = 0.1 时气泡真实速度是折算速度的 10 倍。</li>
+        <li><b>把经验系数当定律。</b>Baker 的 λ、ψ，Harmathy 的 1.53，Ergun 的 150 和 1.75 都是拟合值。</li>
+        <li><b>在微通道中仍按重力思维分析。</b>Eo ≪ 1 时浮力退场。</li>
         <li><b>不校核阻力区。</b>案例 4 中用错阻力区会把带出速度高估 4 倍。</li>
-        <li><b>把相关当因果。</b>流型转变与 \(J_g\) 相关，但直接原因是聚并频率、波增长或液滴悬浮这类机理；同一个 \(J_g\) 在不同管径、压力下对应完全不同的机理状态。</li>
-        <li><b>把宏观随机性归因于分子热运动。</b>热涨落幅度只有亚纳米量级（4.1 节），宏观随机性来自失稳对扰动的放大。</li>
+        <li><b>把宏观随机性归因于分子热运动。</b>热涨落只有亚纳米量级（4.1 节）。</li>
       </ol>
     </div>
   </section>
 
   <section class="sec" id="l21-check">
-    <h3><span class="no">十</span>理解检验</h3>
-    <div class="read"><p>先自己回答，再展开参考答案。</p></div>
-    <details class="qa">
-      <summary>问题 1（物理推理）：同一组较小的 \((J_g,J_l)\)，竖直上升管中是弹状流，水平管中是分层流，竖直下降管中是下降液膜流。请只用各个力的方向解释这三种结果。</summary>
-      <div>
-        <p>关键是重力相对流动方向的取向。竖直上升：重力沿管轴，只造成两相的轴向相对运动（气体比液体快），不造成横向分离；气泡被管壁约束后只能沿轴伸长，于是形成气弹。水平：重力垂直于流动，在流速低、惯性不足以混合时（Fr 小），重力直接把气体压到上方、液体沉到下方，横向分离成为第一位的结构。竖直下降：重力与流动同向，液体在重力作用下自然沿壁面成膜下流，气体占据管芯；浮力与流动反向，使气弹更难被冲走，也更稳定。</p>
+    <h3><span class="no">十</span>一页总结与自测</h3>
+    <div class="note link">
+      <b>这一讲的五句话</b>
+      <ol style="margin:0;padding-left:1.4em;display:grid;gap:4px">
+        <li>多相流的三个特征都来自“界面能变形、能失稳”。</li>
+        <li>每种流型对应一种占上风的力平衡；转变是这种平衡被打破。</li>
+        <li>判断谁占上风用比值：Fr（惯性/重力）、Eo（重力/表面张力）、We（惯性/表面张力）、Ku（气流冲劲/液团重量）。</li>
+        <li>流型图是高维空间的二维切片，坐标选得好才能跨工况使用。</li>
+        <li>四个判据：α ≈ 0.25 泡变弹；气弹以 \(0.35\sqrt{gD}\) 上升；Ku ≥ 3.1 维持环状流；\(u_{mf}\) 和 \(u_t\) 框住流化范围。</li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 1-3：在内径 1 mm、一端封闭的竖直玻璃管里留一个长气泡，它会以 \(0.35\sqrt{gD}\) 上升吗？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">会，约 0.035 m/s</button>
+        <button type="button" class="opt" data-opt="b">不会：Eo ≈ 0.13，远小于 3.37，表面张力托住了液柱</button>
+        <button type="button" class="opt" data-opt="c">会，但更慢</button>
       </div>
-    </details>
-    <details class="qa">
-      <summary>问题 2（计算 + 推理）：在内径 1 mm、一端封闭的竖直玻璃管中注水后留一个长气泡，它会以 \(0.35\sqrt{gD}\) 上升吗？这对微通道流型研究意味着什么？</summary>
-      <div>
-        <p>Eo = 997×9.81×(10⁻³)²/0.0725 ≈ 0.13，远小于 Bretherton 极限 3.37，所以气泡不会上升，表面张力托住了液柱。若误用 \(0.35\sqrt{gD}\)，会得到 0.035 m/s 的虚假速度。含义：微通道中气泡的运动由液体流动、压差、表面张力和润湿性决定，浮力可以忽略；流型图因此几乎与方向无关，坐标宜选 We、Ca、Re 之类不含重力的组合（课件第 31 页右图用 Ca 和 Re 比值作坐标，正是这个原因）。</p>
+      <div class="fb closed">\[ \mathrm{Eo}=\frac{997\times9.81\times(10^{-3})^2}{0.0725}\approx0.13\lt3.37 \]<p>小于 Bretherton 极限 3.37（6.3 节第 10 步），气泡卡住不动。所以微通道中气泡靠液体推动，流型与管子朝向基本无关。</p></div>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">小题 1-4：常压空气–水约在 \(J_g\approx15\) m/s 进入环状流，7 MPa 汽–水只需约 1.7 m/s。原因是？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">高压蒸汽密度大 30 倍，同样的气速有大得多的“冲劲” \(\rho_gJ_g^2\)</button>
+        <button type="button" class="opt" data-opt="b">高压下水的黏度大</button>
+        <button type="button" class="opt" data-opt="c">高压下管径变大</button>
       </div>
-    </details>
-    <details class="qa">
-      <summary>问题 3（科研设计）：你打算用“每个放电脉冲相互独立”的假设来建立第一个气泡动力学模型。设计一个实验来检验这个假设，并说明需要测哪些量、判据是什么。</summary>
-      <div>
-        <p>（1）估算 \(f\,t_R\)：用实测的最大气泡半径 \(R_{\max}\) 代替 \(R_E\)，算 \(t_R=0.915R_{\max}\sqrt{\rho_l/p_\infty}\)。若 \(f\,t_R\ll1\)，独立假设在力学上可能成立。（2）测量：高速成像得到每个脉冲的 \(R(t)\)；电压、电流波形得到每个脉冲的能量；可能的话测针尖附近液体温度。（3）判据：统计相邻脉冲之间 \(R_{\max}\) 的相关系数，若显著不为零，说明存在记忆；做频率或电压的升降扫描，若行为转变点不重合，说明存在迟滞。（4）还需注意热记忆：即使气泡完全塌缩，液体局部温升的扩散时间 \(R^2/\alpha_l\) 可达 0.1 s 量级（R ~ 0.1 mm），远长于力学时间。所以“力学独立”不等于“热学独立”，两者要分别检验。</p>
+      <div class="fb closed"><p>Ku 判据要求气流动压 \(\rho_gJ_g^2\) 达到 \(\mathrm{Ku}^2\sqrt{\sigma g\Delta\rho}\)。蒸汽密度大，较小的气速就够了。换成动量通量，两者的转变点只差约 2.4 倍（案例 2），这也是 Hewitt–Roberts 用动量通量作坐标的原因。</p></div>
+    </div>
+    <div class="quiz" data-answer="c">
+      <p class="q">小题 1-5：泡状流转变为弹状流，最直接的原因是什么？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">气泡被表面张力拉长</button>
+        <button type="button" class="opt" data-opt="b">液体流速变慢</button>
+        <button type="button" class="opt" data-opt="c">气泡太挤，碰撞合并成大泡，大到管径后只能往长里长</button>
       </div>
-    </details>
+      <div class="fb closed"><p>含气率到 0.25 左右时，相邻气泡的空隙只剩约 0.28 个直径（图 2-2），碰撞合并急剧增加；合并到接近管径的气泡被管壁限制，变成子弹形的 Taylor 气弹。</p></div>
+    </div>
   </section>
 
   <section class="sec" id="l21-next">
     <h3><span class="no">下一讲</span>第 2 章第 2 讲：流型转变机理（课件 2.3）</h3>
-    <div class="read">
-      <p>内容：水平分层流的动量平衡与 Lockhart–Martinelli 参数 X 的来源；无因次几何量 \(\tilde h_L,\tilde A_L,\tilde P_i\) 的推导；Kelvin–Helmholtz 不稳定性的线性稳定性分析（从势流方程推出色散关系）；Taitel–Dukler 的有限振幅修正 \((1-\tilde h_L)\)；四条转变曲线 A–D 的物理含义；Barnea 最大稳定气泡直径与分散泡状流边界。</p>
-      <p>为了把后续内容接到你的课题上，请告诉我：</p>
-      <ol>
-        <li>钨针针尖曲率半径、针—板间隙、针的朝向（针尖朝上还是朝下）。</li>
-        <li>电源类型与波形：直流、交流还是脉冲；幅值、上升时间、脉宽、重复频率。</li>
-        <li>甲醇纯度、含水量，是否测过电导率；液温和环境压力。</li>
-        <li>现有诊断手段：高速相机帧率与空间分辨率、电学测量带宽、是否有光谱或纹影。</li>
-      </ol>
-    </div>
+    <div class="read"><p>本讲的判据都是“一种力超过另一种力”的估算。<a href="#lesson-2-2">第 2 讲</a>用稳定性分析系统地推出水平管的整张流型图（Taitel–Dukler 理论）。</p></div>
   </section>
 </article>
 
@@ -2259,7 +2276,7 @@ flowchart LR
         <li><div><p><b>局部关系。</b>每一点上，气体速度 = 混合物总折算速度 J + 局部漂移速度 \(v_{gj}\)：\(v_g=J+v_{gj}\)。乘以局部含气率：\(\alpha v_g=\alpha J+\alpha v_{gj}\)。左边就是局部气相折算速度。</p></div></li>
         <li><div><p><b>截面平均。</b>用 ⟨ ⟩ 表示截面平均：\(\langle J_g\rangle=\langle\alpha J\rangle+\langle\alpha v_{gj}\rangle\)。两边除以 ⟨α⟩，并把 \(\langle\alpha J\rangle\) 写成 \(C_0\langle\alpha\rangle\langle J\rangle\)：</p>
           <div class="eq-key">\[ \frac{\langle J_g\rangle}{\langle\alpha\rangle}=C_0\langle J\rangle+V_{gj},\qquad C_0=\frac{\langle\alpha J\rangle}{\langle\alpha\rangle\langle J\rangle},\quad V_{gj}=\frac{\langle\alpha v_{gj}\rangle}{\langle\alpha\rangle}. \]</div>
-          <p>左边是按含气率加权的平均气速。“平均的乘积 ≠ 乘积的平均”（第 1 讲概念卡 1）在这里变成了一个具体的系数 \(C_0\)。</p></div></li>
+          <p>左边是按含气率加权的平均气速。“平均的乘积 ≠ 乘积的平均”（第 1 讲 3.1 节）在这里变成了一个具体的系数 \(C_0\)。</p></div></li>
         <li><div><p><b>与 Bankoff 对接。</b>Bankoff 假设无局部滑移，即 \(V_{gj}=0\)，于是 \(\langle\alpha\rangle=\langle J_g\rangle/(C_0\langle J\rangle)=\beta/C_0\)。与 \(\langle\alpha\rangle=K\beta\) 对比：\(C_0=1/K\)。把幂函数分布代入 \(C_0\) 的定义直接计算，也得到同样结果。</p></div></li>
         <li><div><p><b>典型值。</b>管中心含气率高的湍流泡状流和弹状流，实测 \(C_0\) 常在 1.1–1.2 左右 <span class="tag emp">经验值</span>；竖直上升流中小气泡在壁面附近聚集（第 1 讲 4.1 节的剪切升力）时，气体反而在慢的地方多，\(C_0\) 可以小于 1。这是幂函数分布表达不了的情形。</p></div></li>
       </ol>
@@ -2675,6 +2692,1035 @@ flowchart LR
   </section>
 </article>
 
+
+<article class="part view" id="lesson-3-1">
+  <div class="part-label">第 3 章 第 1 讲 · 对应课件 3.1 一至三，第 4–31 页</div>
+  <h2>界面上的力：表面张力与弯曲液面下的附加压力</h2>
+  <div class="note link">
+    <b>这一讲怎么读</b>
+    <p>第 3 章讲两相之间的那张“膜”：它有多厚、它上面有什么力、这些力怎样决定气泡和液滴的行为。全章分三讲：本讲讲表面张力和 Young–Laplace 方程；第 2 讲讲界面上的剪切、相变和失稳，并把所有界面条件统一成一组方程；第 3 讲讲润湿、接触角和测量方法。写法与第 2 章相同。</p>
+  </div>
+
+  <section class="sec" id="l31-goal">
+    <h3><span class="no">一</span>这一讲要解决什么</h3>
+    <p class="qhead">这一节要回答的问题：两相流方程要在界面上“接起来”，需要知道什么？</p>
+    <p class="oneline">一句话答案：要知道界面两侧的速度怎样衔接、力怎样平衡。速度方面，切向速度连续、穿过界面的质量守恒；力方面，最重要的是表面张力，它让弯曲界面两侧的压力出现一个跳跃 \(\Delta p=\sigma(1/R_1+1/R_2)\)。</p>
+    <div class="read">
+      <p>想一想课件第 9 页的两个问题：水滴为什么是圆的而不是方的？硬币和水黾为什么能浮在水面上？答案都是表面张力。本讲按“界面是什么 → 界面上的速度条件 → 表面张力 → 附加压力 → 附加压力的后果”的顺序推进。</p>
+      <p><b>学完这一讲，你应当能够：</b></p>
+      <ol>
+        <li>说清界面为什么只有几个分子厚，以及为什么宏观上可以把它当成一张没有厚度的面。</li>
+        <li>写出界面上的两条速度条件，并说明有相变时法向速度为什么会跳变。</li>
+        <li>解释表面张力的分子来源，证明“力、功、自由能”三种定义数值相同。</li>
+        <li>用三种方法推出 Young–Laplace 方程，判断附加压力的方向，并解释课件中的两道思考题和毛细上升法。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-interface">
+    <h3><span class="no">二</span>相界面：几个分子厚的过渡层（课件第 4–6 页）</h3>
+    <p class="qhead">这一节要回答的问题：相界面有多厚？为什么能把它当成一个没有厚度的面？</p>
+    <p class="oneline">一句话答案：分子间引力随距离按 \(r^{-6}\) 迅速减弱，离开界面几个分子以后受力就恢复对称，所以界面只有约 1 nm 厚；而气泡至少是微米到毫米，比界面厚 4–6 个数量级，于是宏观上可以把它看成一张“零厚度”的面。</p>
+    <div class="read">
+      <p>课件第 5 页：分子间的范德华力，引力与距离的 6 次方成反比，斥力与 12 次方成反比。6 次方意味着距离增加一倍，引力降为 1/64。一个分子只要离开界面几个分子间距，周围就几乎全是同类分子，受力左右对称，与体相内部没有区别。所以界面区的厚度就是几个分子直径。</p>
+    </div>
+    <figure>
+      <div class="figbox">
+      <svg viewBox="0 0 760 230" role="img" aria-label="对数尺度阶梯：分子直径约 0.4 纳米，界面厚度约 1 纳米，蒸气平均自由程约 65 纳米，加热到 3000 K 时约 0.58 微米；针尖气泡 10 微米到 1 毫米，比界面厚度大 4 到 6 个数量级。">
+        <defs>
+          <marker id="f31a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+        </defs>
+        <g fill="currentColor" font-size="12" font-family="var(--font-body)">
+          <line x1="125" y1="36" x2="465" y2="36" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#f31a)" marker-end="url(#f31a)"/>
+          <text x="295" y="27" text-anchor="middle" fill="var(--accent)" font-weight="500">界面厚度 ≪ 气泡尺寸：相差 4–6 个数量级</text>
+          <line x1="40" y1="110" x2="720" y2="110" stroke="currentColor" stroke-width="1.2"/>
+          <g stroke="currentColor" stroke-width="1">
+            <line x1="40" y1="105" x2="40" y2="115"/><line x1="125" y1="105" x2="125" y2="115"/><line x1="210" y1="105" x2="210" y2="115"/>
+            <line x1="295" y1="105" x2="295" y2="115"/><line x1="380" y1="105" x2="380" y2="115"/><line x1="465" y1="105" x2="465" y2="115"/>
+            <line x1="550" y1="105" x2="550" y2="115"/><line x1="635" y1="105" x2="635" y2="115"/><line x1="720" y1="105" x2="720" y2="115"/>
+          </g>
+          <g font-family="var(--font-mono)" font-size="11" text-anchor="middle" opacity="0.75">
+            <text x="40" y="130">0.1 nm</text><text x="125" y="130">1 nm</text><text x="210" y="130">10 nm</text><text x="295" y="130">100 nm</text>
+            <text x="380" y="130">1 μm</text><text x="465" y="130">10 μm</text><text x="550" y="130">100 μm</text><text x="635" y="130">1 mm</text><text x="720" y="130">1 cm</text>
+          </g>
+          <line x1="91" y1="62" x2="91" y2="106" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="91" cy="110" r="4" fill="currentColor"/>
+          <text x="91" y="58" text-anchor="middle">分子直径 ≈ 0.4 nm</text>
+          <line x1="125" y1="86" x2="125" y2="106" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="125" cy="110" r="4" fill="var(--accent)"/>
+          <text x="140" y="82" text-anchor="middle" fill="var(--accent)">界面厚度 ≈ 1 nm</text>
+          <line x1="279" y1="62" x2="279" y2="106" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="279" cy="110" r="4" fill="currentColor"/>
+          <text x="279" y="58" text-anchor="middle">蒸气平均自由程 65 nm（338 K）</text>
+          <line x1="360" y1="86" x2="360" y2="106" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="360" cy="110" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="372" y="82" text-anchor="middle">3000 K 时 0.58 μm</text>
+          <text x="457" y="160" text-anchor="end">针尖曲率半径</text>
+          <rect x="465" y="151" width="85" height="12" rx="2" fill="currentColor" opacity="0.45"/>
+          <text x="457" y="182" text-anchor="end" fill="var(--accent)" font-weight="500">针尖附着气泡</text>
+          <rect x="465" y="173" width="170" height="12" rx="2" fill="var(--accent)"/>
+          <text x="627" y="204" text-anchor="end">针—板间隙</text>
+          <rect x="635" y="195" width="85" height="12" rx="2" fill="currentColor" opacity="0.45"/>
+        </g>
+      </svg>
+      </div>
+      <figcaption><b>图 3-1　尺度阶梯（对数坐标）。</b>界面厚度与气泡尺寸相差 4–6 个数量级，所以可以把界面当作零厚度的面。但放电加热后的气体平均自由程会逼近最小气泡的尺寸，届时气泡内气体的连续介质描述需要检验。平均自由程按硬球模型、分子直径 0.4 nm、1 atm 估算；针尖与间隙尺寸为典型范围，请换成你的实验值。</figcaption>
+    </figure>
+    <figure>
+      <div class="figbox">
+      <svg viewBox="0 0 560 230" role="img" aria-label="界面法向密度分布：真实分布在约一个分子尺度的过渡层内从液相密度平滑降到蒸气密度；尖锐界面模型用一个阶跃代替。">
+        <g fill="currentColor" font-size="12" font-family="var(--font-body)">
+          <rect x="252" y="30" width="76" height="170" fill="var(--accent)" opacity="0.12"/>
+          <text x="290" y="22" text-anchor="middle" fill="var(--accent)">过渡层 δ ≈ 几个分子直径</text>
+          <line x1="60" y1="30" x2="60" y2="200" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="60" y1="200" x2="525" y2="200" stroke="currentColor" stroke-width="1.2"/>
+          <text x="54" y="54" text-anchor="end" font-family="var(--font-mono)">ρ_l</text>
+          <text x="54" y="184" text-anchor="end" font-family="var(--font-mono)">ρ_v</text>
+          <line x1="57" y1="50" x2="63" y2="50" stroke="currentColor"/><line x1="57" y1="180" x2="63" y2="180" stroke="currentColor"/>
+          <text x="290" y="216" text-anchor="middle" font-family="var(--font-mono)">0</text>
+          <text x="525" y="216" text-anchor="end">z（界面法向）</text>
+          <text x="14" y="118" transform="rotate(-90 14 118)" text-anchor="middle">密度 ρ</text>
+          <polyline fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 5" points="60,50 290,50 290,180 520,180"/>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="60,50.0 70,50.0 80,50.0 90,50.0 100,50.0 110,50.0 120,50.0 130,50.0 140,50.1 150,50.1 160,50.1 170,50.2 180,50.4 190,50.7 200,51.2 210,52.0 220,53.3 230,55.4 240,58.9 250,64.3 260,72.5 270,83.9 280,98.4 290,115.0 300,131.6 310,146.1 320,157.5 330,165.7 340,171.1 350,174.6 360,176.7 370,178.0 380,178.8 390,179.3 400,179.6 410,179.8 420,179.9 430,179.9 440,179.9 450,180.0 460,180.0 470,180.0 480,180.0 490,180.0 500,180.0 510,180.0 520,180.0"/>
+          <text x="120" y="42" text-anchor="middle">液相（体相）</text>
+          <text x="440" y="170" text-anchor="middle">蒸气相（体相）</text>
+          <text x="336" y="128" fill="var(--accent)">真实分布</text>
+          <text x="298" y="72">尖锐界面模型</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption><b>图 3-2　界面法向的密度分布。</b>实线是平均场理论给出的光滑过渡，虚线是尖锐界面模型的阶跃。从气泡尺度看，两者的差别只在约 10⁻⁶ 倍的宽度内，所以宏观方程用虚线；但虚线处导数不存在，微分方程在这里失效，必须改用积分形式的守恒律。</figcaption>
+    </figure>
+    <div class="read">
+      <p>这种“把过渡层压缩成一张面、让物理量在面两侧跳变”的做法叫<b>尖锐界面模型</b>。它的代价是：在界面上微分方程失效（跳变处没有导数），必须另外给出界面两侧量之间的关系，这就是本章说的<b>界面条件</b>（课件第 6 页）。它在三种情形下失效：近临界点（界面变厚，σ → 0）、纳米尺度的气泡核、移动接触线附近。</p>
+    </div>
+    <div class="deriv">
+      <h4>验算：课件第 6 页“1 cm² 水面每秒进出各约 10²² 个分子”</h4>
+      <ol class="steps">
+        <li><div><p><b>思路。</b>平衡时，每秒撞上液面并凝结的蒸汽分子数等于每秒蒸发出去的分子数。前者可以用分子运动论算。</p></div></li>
+        <li><div><p><b>单位时间撞击单位面积的分子数。</b>理想气体中这个通量等于 \(\tfrac14n\bar v\)：n 是分子数密度，\(\bar v\) 是平均热运动速率。代入 \(n=p/(k_BT)\)、\(\bar v=\sqrt{8k_BT/(\pi m)}\)：</p>
+          \[ j=\frac14\cdot\frac{p}{k_BT}\cdot\sqrt{\frac{8k_BT}{\pi m}}=\frac{p}{\sqrt{2\pi mk_BT}}. \]</div></li>
+        <li><div><p><b>代入数字。</b>20 °C 水的饱和蒸气压 2.34 kPa，水分子质量 \(m=2.99\times10^{-26}\) kg：\(j=8.5\times10^{25}\ \mathrm{m^{-2}s^{-1}}\)，即每平方厘米每秒 8.5×10²¹ 个，与课件一致（这里假设撞上的分子全部凝结，是上限）。20 °C 甲醇饱和蒸气压约 12.9 kPa，约为 3.5×10²² cm⁻²s⁻¹。</p></div></li>
+        <li><div><p><b>含义。</b>宏观上“静止”的液面，是两股巨大分子流的差。净蒸发量只是这两股流的微小不平衡，所以界面稍偏离平衡就能产生可观的净蒸发。这是工程上常假设“界面温度等于饱和温度”的依据；热流极大时这个假设会失效（第 2 讲第四节）。</p></div></li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 3-1-1：为什么尖锐界面模型在“近临界点”失效？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">临界点附近分子不再有引力</button>
+        <button type="button" class="opt" data-opt="b">接近临界点时两相差别消失，过渡层越来越厚，不再远小于气泡尺寸</button>
+        <button type="button" class="opt" data-opt="c">临界点附近气泡太大</button>
+      </div>
+      <div class="fb closed"><p>尖锐界面模型成立的条件是“过渡层厚度 ≪ 宏观尺度”。接近临界点时液相和气相越来越像，密度从一相过渡到另一相的距离越来越长，σ 趋于零，这个条件不再满足（课件第 19 页：达到临界温度，相界面消失）。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-velocity">
+    <h3><span class="no">三</span>速度边界条件（课件第 8 页）</h3>
+    <p class="qhead">这一节要回答的问题：界面两侧流体的速度怎样衔接？</p>
+    <p class="oneline">一句话答案：两条：沿界面方向的速度相等（两侧分子互相拖着走，不打滑）；穿过界面的质量不增不减。没有相变时法向速度也相等；有相变时两侧密度不同，法向速度会跳变。</p>
+    <div class="deriv">
+      <h4>推导：穿过界面的质量守恒</h4>
+      <ol class="steps">
+        <li><div><p><b>研究对象。</b>在界面上取一小块面积 ΔS，围着它做一个扁盒：上底在流体 2 中，下底在流体 1 中，盒子高度趋于零。盒子随界面一起运动。速度都取<b>相对于界面</b>的速度。</p></div></li>
+        <li><div><p><b>质量守恒。</b>盒子高度趋于零，盒里装不下任何质量，所以每秒从下底流进的质量必须等于从上底流出的质量：\(\rho_1v_{1n}\Delta S=\rho_2v_{2n}\Delta S\)。</p>
+          <div class="eq-key">\[ \rho_1v_{1n}=\rho_2v_{2n}=m \]</div>
+          <p>m 是单位时间穿过单位界面面积的质量（kg/(m²·s)），即蒸发或凝结通量。没有相变时 m = 0，两侧法向速度都等于零（相对界面），也就是界面跟着流体一起动。</p></div></li>
+        <li><div><p><b>有相变时速度会跳变。</b>由上式 \(v_{2n}-v_{1n}=m\left(\frac{1}{\rho_2}-\frac{1}{\rho_1}\right)\)。例：甲醇液面以 \(m=0.91\) kg/(m²·s) 蒸发（相当于 1 MW/m² 的热流全部用于汽化），蒸汽侧离开界面的速度 \(m/\rho_v=0.91/1.16=0.79\) m/s，液体侧流向界面的速度只有 \(0.91/751=0.0012\) m/s，相差 650 倍。同样的质量，蒸汽体积大得多，只能跑得更快。</p></div></li>
+        <li><div><p><b>切向速度连续。</b>\(v_{1t}=v_{2t}\)。注意这一条不是守恒定律的推论，而是一个物理假设：界面两侧分子不断碰撞、交换沿界面方向的动量，任何相对滑动都会被迅速抹平，和固壁上的无滑移条件同理 <span class="tag approx">无滑移假设</span>。气体很稀薄（Kn 不小）、移动接触线附近，这个假设需要修正。</p></div></li>
+        <li><div><p><b>界面本身在动。</b>上面用的是相对界面的速度。若界面以速度 w 运动，实验室中看到的流体速度要再加上 w（课件第 8 页“说明”第 3 条）。</p></div></li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">小题 3-1-2：没有相变的气液界面上，气体和液体的法向速度（相对界面）是什么关系？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">都等于零，界面随流体一起运动</button>
+        <button type="button" class="opt" data-opt="b">气体的大，因为气体轻</button>
+        <button type="button" class="opt" data-opt="c">没有确定关系</button>
+      </div>
+      <div class="fb closed"><p>没有相变时 m = 0，\(\rho_1v_{1n}=\rho_2v_{2n}=0\)，两侧都没有穿过界面的流动。也就是说界面是一个“物质面”，上面的流体微团永远留在界面上。这正是 VOF 等方法中“界面随流体运动”的依据。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-sigma">
+    <h3><span class="no">四</span>表面张力（课件第 9–20 页）</h3>
+    <p class="qhead">这一节要回答的问题：表面张力从哪来？“表面张力”“表面功”“表面自由能”是一回事吗？</p>
+    <p class="oneline">一句话答案：界面上的分子缺了一侧的邻居，被拉向液体内部，所以液面总想收缩；要扩大液面就得把分子从内部搬上来，需要做功。“单位长度上的收缩力”“单位面积所需的功”“单位面积多出的自由能”是同一个量 σ 的三种看法，数值相同。</p>
+    <h4>4.1 分子图像与两个演示</h4>
+    <div class="read">
+      <p>课件第 10 页：液体内部的分子四面八方都被同类分子吸引，合力为零，在内部移动不需要做功；液面上的分子上方几乎没有分子，受到指向液体内部的净拉力，所以液面分子有往里钻的趋势。宏观上表现为两件事：<b>液面自动收缩</b>，<b>扩大液面需要外界做功</b>。球形是同样体积下表面积最小的形状，所以液滴总是尽量变圆。</p>
+      <p><b>棉线圈演示</b>（课件第 12 页）：铁圈上有肥皂膜，膜中放一个松散的棉线圈。线圈两侧都有膜，两侧的表面张力大小相等、方向相反，所以线圈可以是任意形状。刺破线圈内的膜后，内侧的拉力消失，外侧的膜把线圈向四周拉，线圈立刻被绷成正圆：同样周长下，圆围出的面积最大，外侧的膜面积就最小。</p>
+      <p><b>活动边框演示</b>（课件第 13 页）：挂起的金属框上有肥皂膜，下边可以滑动。膜要收缩，就把活动边往上拉，一直拉到顶。若在活动边下挂重物，平衡时 \((W_1+W_2)g=\sigma\cdot2L\)。乘 2 是因为肥皂膜有前后两个表面。</p>
+    </div>
+    <div class="deriv">
+      <h4>推导：三种定义数值相同（课件第 14–17 页）</h4>
+      <ol class="steps">
+        <li><div><p><b>力的定义。</b>表面张力作用在液面内，垂直于液面边界，单位长度上的拉力就是 σ：\(\sigma=F/(2L)\)，单位 N/m。</p></div></li>
+        <li><div><p><b>功的定义。</b>用力 F 把活动边缓慢拉出 dx，外力做功 \(\dd W=F\,\dd x=\sigma\cdot2L\,\dd x\)。而 \(2L\,\dd x\) 正是新增的液面面积 dA（两面），所以</p>
+          \[ \dd W=\sigma\,\dd A,\qquad \sigma=\frac{\dd W}{\dd A}. \]
+          <p>σ 也就是“可逆地增加单位面积液面所需的功”，单位 J/m²。</p></div></li>
+        <li><div><p><b>自由能的定义。</b>热力学告诉我们：温度、压力不变时，系统 Gibbs 自由能的增量等于外界对它做的可逆非体积功。所以 \(\dd G_{T,p}=\sigma\,\dd A\)，即 \(\sigma=(\partial G/\partial A)_{T,p}\)：每增加单位面积，系统自由能增加多少。</p></div></li>
+        <li><div><p><b>单位相同。</b>J/m² = N·m/m² = N/m。三种说法是同一个数。课件第 17 页说表面自由能是标量、表面张力是矢量，准确的说法是：σ 本身是一个标量系数，它作用在边界线元 dS 上产生的力 σdS 才是矢量，方向垂直于 dS、沿液面向外（课件第 20 页的图）。</p></div></li>
+        <li><div><p><b>量级估计（甲醇）。</b>甲醇的摩尔汽化焓约 35 kJ/mol，即每个分子与所有邻居的结合能约 5.8×10⁻²⁰ J。液面上的分子大约少了 1/4 的邻居，多出约 1.5×10⁻²⁰ J；每个分子占的面积约 (0.4 nm)² = 1.6×10⁻¹⁹ m²。于是 σ ~ 0.09 J/m²。实测 0.0225 J/m²，量级对，大了约 4 倍：数邻居的办法太粗，没有考虑液面分子会重新排列取向来降低能量。</p></div></li>
+      </ol>
+    </div>
+    <h4>4.2 影响表面张力的因素（课件第 18–19 页）</h4>
+    <div class="read">
+      <ul>
+        <li><b>分子间作用力</b>：化学键越强，σ 越大。金属键 &gt; 离子键 &gt; 极性共价键 &gt; 非极性共价键，所以 20 °C 时水银（与空气）约 0.49 N/m，水约 0.073 N/m，酒精约 0.023 N/m。</li>
+        <li><b>温度</b>：温度升高，分子热运动增强，界面两侧差别变小，σ 下降，到临界温度时为零。课件第 19 页水的数据：0 °C 75.6，20 °C 72.5，50 °C 67.9，100 °C 58.8 mN/m，平均每升高 1 K 下降约 0.17 mN/m。这个温度系数是下一讲 Marangoni 流的来源。</li>
+        <li><b>压力</b>：一般压力升高 σ 略降。</li>
+        <li><b>杂质</b>：皂类、洗涤剂等表面活性物质聚集在液面上，使 σ 明显降低。</li>
+      </ul>
+      <p><b>一个常见误解：表面张力不像橡皮膜。</b>橡皮膜越拉越紧，张力随伸长增大；纯液体的液面无论拉大多少，σ 不变，因为新增的液面是由内部分子“补”上来的，每补一个分子付出的能量相同。所以肥皂膜框的活动边在任何位置受力都一样。</p>
+      <p><b>界面能存在的条件</b>（课件第 20 页）：\(\sigma_{ij}\gt0\)。若 σ &lt; 0，扩大界面反而降低能量，偶然的扰动会让界面不断扩大，两种物质完全混合，比如两种气体之间就没有界面。</p>
+    </div>
+    <div class="quiz" data-answer="c">
+      <p class="q">小题 3-1-3：肥皂膜框的活动边被拉出 1 cm 和 3 cm 时，需要的拉力相比如何？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">3 cm 时是 3 倍</button>
+        <button type="button" class="opt" data-opt="b">3 cm 时是 9 倍</button>
+        <button type="button" class="opt" data-opt="c">一样大，\(F=2\sigma L\) 与拉出多少无关</button>
+      </div>
+      <div class="fb closed"><p>液面拉大时，新液面由膜内部的液体分子补充，单位面积的能量不变，所以拉力始终是 \(2\sigma L\)。这正是液面和橡皮膜的根本区别。（肥皂膜拉得太薄时会破，那是另一回事。）</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-laplace">
+    <h3><span class="no">五</span>弯曲液面下的附加压力：Young–Laplace 方程（课件第 22–28 页）</h3>
+    <p class="qhead">这一节要回答的问题：为什么气泡里的压力比外面高？高多少？</p>
+    <p class="oneline">一句话答案：弯曲液面上的张力有一个指向曲率中心的合力，必须由凹侧更高的压力来平衡。压力差 \(\Delta p=\sigma\left(\frac{1}{R_1}+\frac{1}{R_2}\right)\)，球面为 \(2\sigma/R\)：越小的气泡，内部压力越高。</p>
+    <div class="read">
+      <p>平液面上，表面张力沿着液面，左右抵消，液面下的压力就等于外界压力。液面一弯曲，张力沿着曲面的切线方向，各处的张力不再在同一条线上，合起来有一个指向弯曲内侧（曲率中心）的分量，就像绷紧的弓弦向内压箭（课件第 22–23 页）。下面用三种方法推出它的大小，越往后越一般。</p>
+    </div>
+    <figure>
+      <div class="figbox">
+      <svg class="narrow" viewBox="0 0 360 230" role="img" aria-label="把半径为 R 的气泡沿赤道切开：上半个气泡的切口一圈受到表面张力向下拉，总力 2πRσ；切口圆面上受到内外压力差向上推，总力 πR²Δp。">
+        <defs><marker id="f33a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="f33b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g font-size="12" font-family="var(--font-body)" fill="currentColor">
+          <path d="M70,150 A110,110 0 0 1 290,150 Z" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="70" y1="150" x2="290" y2="150" stroke="currentColor" stroke-width="1.6"/>
+          <line x1="70" y1="150" x2="70" y2="200" stroke="var(--accent)" stroke-width="2" marker-end="url(#f33a)"/>
+          <line x1="290" y1="150" x2="290" y2="200" stroke="var(--accent)" stroke-width="2" marker-end="url(#f33a)"/>
+          <text x="180" y="218" text-anchor="middle" fill="var(--accent)">切口一圈的表面张力向下拉：2πR·σ</text>
+          <g stroke="currentColor" stroke-width="1.2">
+            <line x1="130" y1="148" x2="130" y2="112" marker-end="url(#f33b)"/><line x1="180" y1="148" x2="180" y2="112" marker-end="url(#f33b)"/><line x1="230" y1="148" x2="230" y2="112" marker-end="url(#f33b)"/>
+          </g>
+          <text x="180" y="100" text-anchor="middle">内外压差向上推：πR²·Δp</text>
+          <line x1="180" y1="150" x2="290" y2="150" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3"/>
+          <text x="240" y="168" text-anchor="middle" font-size="11">R</text>
+          <text x="180" y="62" text-anchor="middle" font-size="11" opacity="0.75">上半个气泡</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption><b>图 3-3　最简单的推导：把气泡切成两半。</b>上半个气泡静止，向上的压力差合力必须等于切口上向下的表面张力合力。</figcaption>
+    </figure>
+    <div class="deriv">
+      <h4>推导一：切开气泡（力平衡）</h4>
+      <ol class="steps">
+        <li><div><p><b>研究对象。</b>半径 R 的球形气泡，内部压力 \(p_{\rm 内}\)，外部 \(p_{\rm 外}\)，忽略重力。沿赤道把它切开，看上半个气泡（包括它的那半张液面）。</p></div></li>
+        <li><div><p><b>向上的力。</b>内外压力差作用在切口圆面上，合力 \((p_{\rm 内}-p_{\rm 外})\pi R^2=\Delta p\,\pi R^2\)。（球面上各处的压力虽然方向不同，但它们的竖直分量加起来恰好等于压力乘以投影面积。）</p></div></li>
+        <li><div><p><b>向下的力。</b>切口是一圈长 \(2\pi R\) 的边界线，下半张液面通过这条线拉住上半张，单位长度拉力 σ，方向向下：合力 \(2\pi R\sigma\)。</p></div></li>
+        <li><div><p><b>平衡。</b>\(\Delta p\,\pi R^2=2\pi R\sigma\)，所以</p>
+          <div class="eq-key">\[ \Delta p=\frac{2\sigma}{R} \]</div></div></li>
+      </ol>
+    </div>
+    <div class="deriv">
+      <h4>推导二：吹大一点液滴（能量，课件第 24 页）</h4>
+      <ol class="steps">
+        <li><div><p><b>设想。</b>毛细管口挂着半径 r 的液滴，管内外压为 \(p_1\)，周围空气压力 \(p_0\)，平衡时 \(p_1=p_0+\Delta p\)。再推入一点液体，液滴体积增加 dV、表面积增加 dA。</p></div></li>
+        <li><div><p><b>功的收支。</b>外压对液体做功 \(p_1\dd V\)，液滴推开空气对外做功 \(p_0\dd V\)，净得 \((p_1-p_0)\dd V=\Delta p\,\dd V\)。这份功全部用来增加液面面积：\(\Delta p\,\dd V=\sigma\,\dd A\)。</p></div></li>
+        <li><div><p><b>代入球的几何。</b>\(\dd A=\dd(4\pi r^2)=8\pi r\,\dd r\)，\(\dd V=\dd(\tfrac43\pi r^3)=4\pi r^2\dd r\)：</p>
+          \[ \Delta p=\sigma\frac{\dd A}{\dd V}=\sigma\frac{8\pi r\,\dd r}{4\pi r^2\dd r}=\frac{2\sigma}{r}. \]
+          <p>与推导一相同。</p></div></li>
+      </ol>
+    </div>
+    <div class="deriv">
+      <h4>推导三：任意曲面（课件第 25–26 页）</h4>
+      <ol class="steps">
+        <li><div><p><b>描述一个任意曲面。</b>在曲面上一点 O 取外法线为 z 轴。过 z 轴有两个互相垂直的平面，它们与曲面的交线在 O 点的曲率半径分别是 \(R_1\)、\(R_2\)（主曲率半径）。在 O 点附近取一小块矩形面元，边长 x、y。</p></div></li>
+        <li><div><p><b>让曲面向外平移 dz。</b>面元的四条边沿着法线向外移动。由于曲面是弯的，边长会变长：由相似三角形 \(\frac{x+\dd x}{x}=\frac{R_1+\dd z}{R_1}\)，所以 \(\dd x=\frac{x\,\dd z}{R_1}\)；同理 \(\dd y=\frac{y\,\dd z}{R_2}\)。</p></div></li>
+        <li><div><p><b>表面能增加。</b>面积增加 \(\Delta A=(x+\dd x)(y+\dd y)-xy\approx x\,\dd y+y\,\dd x\)，需要的功 \(\sigma(x\,\dd y+y\,\dd x)\)。</p></div></li>
+        <li><div><p><b>压力做功。</b>两侧压差 Δp 推着面元 xy 移动 dz，做功 \(\Delta p\,xy\,\dd z\)。</p></div></li>
+        <li><div><p><b>平衡时两者相等。</b>\(\Delta p\,xy\,\dd z=\sigma\left(x\frac{y\,\dd z}{R_2}+y\frac{x\,\dd z}{R_1}\right)\)，约去 \(xy\,\dd z\)：</p>
+          <div class="eq-key">\[ \Delta p=\sigma\left(\frac{1}{R_1}+\frac{1}{R_2}\right) \]</div>
+          <p>这就是 Young–Laplace 方程（课件写作 Lapalace，应为 Laplace）。球面 \(R_1=R_2=R\) 回到 \(2\sigma/R\)；圆柱面 \(R_2\to\infty\)，\(\Delta p=\sigma/R\)；平面 \(\Delta p=0\)。</p></div></li>
+      </ol>
+    </div>
+    <h4>5.1 方向怎么判断（课件第 27 页）</h4>
+    <div class="read">
+      <p>一条规则就够了：<b>凹的一侧（曲率中心所在的一侧）压力高</b>。</p>
+      <ul>
+        <li>空气中的液滴：液面向外凸，曲率中心在液体里，\(p_l=p_g+2\sigma/r\)。</li>
+        <li>液体中的气泡：曲率中心在气体里，\(p_g=p_l+2\sigma/r\)（课件写作 \(p_l=p_g-2\sigma/r\)，是同一件事）。</li>
+        <li>肥皂泡：有内外两个液面，每个贡献 \(2\sigma/r\)，\(p_{\rm 内}=p_{\rm 外}+4\sigma/r\)。半径 2 cm、σ ≈ 0.04 N/m 时只有 8 Pa。</li>
+      </ul>
+      <p>课件第 28 页的意思是：表面张力让界面两侧的压力不再连续，跳变的大小就是 Δp。在流体力学方程里，这一条就是界面上的<b>法向应力条件</b>（下一讲推出完整形式，还会包括黏性应力和相变反冲）。</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>气泡半径 R</th><th class="num">水中 2σ/R（Pa）</th><th class="num">甲醇中 2σ/R（Pa）</th><th>与 1 个大气压（101 kPa）相比</th></tr></thead>
+      <tbody>
+        <tr><td>1 mm</td><td class="num">145</td><td class="num">45</td><td>可忽略</td></tr>
+        <tr><td>100 μm</td><td class="num">1 450</td><td class="num">450</td><td>约 0.4–1.4%</td></tr>
+        <tr><td>10 μm</td><td class="num">14 500</td><td class="num">4 500</td><td>约 4–14%</td></tr>
+        <tr><td>1 μm</td><td class="num">145 000</td><td class="num">45 000</td><td>与大气压同量级</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="calc" id="lp-widget">
+      <h4 style="margin:0">动手：附加压力与毛细上升</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="reset" type="button" data-lppreset="w">水（20 °C）</button>
+        <button class="reset" type="button" data-lppreset="m">甲醇（20 °C）</button>
+      </div>
+      <div class="calc-grid">
+        <label for="lp-s">表面张力 σ（N/m）<input id="lp-s" type="number" step="any" value="0.0225"></label>
+        <label for="lp-d">液气密度差 Δρ（kg/m³）<input id="lp-d" type="number" step="any" value="790"></label>
+        <label for="lp-r">气泡半径 R（μm）<input id="lp-r" type="number" step="any" value="100"></label>
+        <label for="lp-c">毛细管半径 r（mm）<input id="lp-c" type="number" step="any" value="0.5"></label>
+        <label for="lp-t">接触角 θ（°）<input id="lp-t" type="number" step="any" value="0"></label>
+      </div>
+      <div class="calc-out" id="lp-out"></div>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 3-1-4：水中一个半径 10 μm 的气泡，内部压力比周围液体高多少？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">约 145 Pa</button>
+        <button type="button" class="opt" data-opt="b">约 14.5 kPa</button>
+        <button type="button" class="opt" data-opt="c">约 1.45 MPa</button>
+      </div>
+      <div class="fb closed"><p>\(2\sigma/R=2\times0.0725/10^{-5}=1.45\times10^4\) Pa，约为大气压的 14%。气泡越小，表面张力越“厉害”。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-conseq">
+    <h3><span class="no">六</span>附加压力的几个后果（课件第 29–31 页）</h3>
+    <h4>6.1 小东西为什么难穿过水面（课件第 29 页）</h4>
+    <div class="read">
+      <p>水中的物体靠近水面时，把水面顶成一个凸起；凸起的液面被表面张力往回拉，形成一个阻止物体穿出的力。这个力的大小正比于 σ 乘以物体的周长，而物体的惯性正比于它的质量（体积）。物体越小，周长与体积之比越大，表面张力越占上风，所以几毫米的浮游生物很难冲出水面。课件说“天下武功唯快不破”：用 Weber 数的语言，速度越快，惯性与表面张力之比 \(\rho U^2L/\sigma\) 越大，越容易冲出去。</p>
+    </div>
+    <h4>6.2 思考题一：加热毛细管中的液柱（课件第 30 页）</h4>
+    <div class="read">
+      <p>水平毛细管中有一段液柱，在左端加热。关键是：温度升高，σ 下降，左端液面的附加压力变小。</p>
+      <ul>
+        <li><b>左图（液面向外凸，不润湿液体，如水银）</b>：两端液面下液体的压力都是 \(p_0+2\sigma/R\)，高于外界。左端 σ 变小，左端液体压力降低，右端相对更高，把液柱推向左：<b>向左移动</b>。</li>
+        <li><b>右图（液面向内凹，润湿液体，如水）</b>：两端液面下液体压力都是 \(p_0-2\sigma/R\)，低于外界（液面“吸”着液体）。左端 σ 变小，左端吸力减弱，右端吸力更强，把液柱拉向右：<b>向右移动</b>。</li>
+      </ul>
+    </div>
+    <h4>6.3 思考题二：连通的大小两个气泡（课件第 30 页）</h4>
+    <div class="read">
+      <p>同样粗的管子两端吹出一大一小两个气泡，打开中间的活塞让它们连通。小泡半径小，内部压力 \(p_0+\Delta p\) 更高，气体从小泡流向大泡：<b>大泡变大，小泡变小</b>。小泡越小压力越高，流得越快，这是一个自我加速的过程。它停下来的时候，小泡已经缩回管口，只剩一个曲率半径与大泡相等的弧面。</p>
+      <p>这个现象在你的实验里也存在：放电产生的大量小气泡中，小的会把气体“让给”大的（通过液体中的溶解气体扩散进行，叫 Ostwald 熟化），驱动力就是附加压力的差。</p>
+    </div>
+    <h4>6.4 毛细上升与表面张力测量（课件第 31、76–77 页）</h4>
+    <div class="deriv">
+      <h4>推导：毛细上升高度</h4>
+      <ol class="steps">
+        <li><div><p><b>几何。</b>半径 r 的毛细管插入液体，液体润湿管壁，接触角 θ。假设弯液面是球面的一部分，它的半径 \(R=r/\cos\theta\)（从管壁处的切线方向几何关系得出）。</p></div></li>
+        <li><div><p><b>附加压力。</b>液面凹向气体，凹侧（气体）压力高：弯液面下液体压力比上方蒸汽低 \(\Delta p=2\sigma/R=2\sigma\cos\theta/r\)。</p></div></li>
+        <li><div><p><b>静压平衡。</b>管外平液面处压力为 \(p_0\)。管内液面比管外高 h，液面下方液体的压力是 \(p_0-\rho_lgh\)，液面上方蒸汽压力是 \(p_0-\rho_vgh\)。两者之差 \((\rho_l-\rho_v)gh\) 必须等于 Δp：</p>
+          <div class="eq-key">\[ \begin{gathered} h=\frac{2\sigma\cos\theta}{(\rho_l-\rho_v)g\,r},\\ \sigma=\frac{(\rho_l-\rho_v)g\,rh}{2\cos\theta} \end{gathered} \]</div>
+          <p>课件第 31 页写作 \((\rho_v-\rho_l)gh\)，代入会得到负的 σ，应为 \(\rho_l-\rho_v\)（已列入勘误）。</p></div></li>
+        <li><div><p><b>代入数字。</b>半径 0.5 mm 的玻璃管（θ ≈ 0）：水升高 29.7 mm，甲醇升高 11.6 mm。管子越细升得越高。</p></div></li>
+        <li><div><p><b>精确修正。</b>记 \(a^2=rh\)（θ = 0 时，称毛细常数），则 \(\sigma=\tfrac12a^2g\Delta\rho\)。Rayleigh 的级数修正 \(a^2=rh\left(1+\frac{r}{3h}-0.1288\frac{r^2}{h^2}+\cdots\right)\) 中，第二项补上弯月面区域那部分液体的重量，后面几项修正弯液面偏离球形的影响。上例中第二项只占 0.6%（水）和 1.4%（甲醇）。</p></div></li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">小题 3-1-5：两个连通的肥皂泡，一大一小。打开连通阀后会怎样？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">小泡缩小、大泡变大，因为小泡内压力更高</button>
+        <button type="button" class="opt" data-opt="b">两个泡最后变得一样大</button>
+        <button type="button" class="opt" data-opt="c">大泡缩小、小泡变大</button>
+      </div>
+      <div class="fb closed"><p>附加压力 \(4\sigma/r\) 与半径成反比，小泡压力高，气体流向大泡。小泡越缩越小，压力越来越高，过程自我加速，不会停在“一样大”的状态。“一样大”虽然也是一个平衡态，但它是不稳定的。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-research">
+    <h3><span class="no">七</span>和你课题的联系</h3>
+    <div class="read">
+      <ul>
+        <li><b>针尖气泡的内压。</b>甲醇中半径 100 μm 的气泡，内压只比周围高 450 Pa；但半径 1 μm 的气泡核要高 45 kPa，几乎半个大气压。所以气泡刚形成时，表面张力是主要的“阻力”。</li>
+        <li><b>成核需要过热</b> <span class="tag approx">估算</span>。一个半径 1 μm 的甲醇蒸气泡核要存在，内部蒸气压至少是 101 + 45 = 146 kPa。按 Clausius–Clapeyron 关系（摩尔汽化焓取 35.2 kJ/mol），对应的饱和温度约 75 °C，比 1 atm 下的沸点 64.7 °C 高约 10 K。σ 随温度下降，用 70 °C 附近更小的 σ 估算，约为 8 K。所以在没有放电直接产生气体时，液体局部要过热几度到十几度才能长出微米级的蒸气泡。这部分在第 4 章“汽泡的成核与生长”中展开。</li>
+        <li><b>小泡喂大泡。</b>6.3 节的机理意味着：放电后留下的大量微小气泡不会长期共存，小泡会通过溶解与扩散消失，残留气体集中到较大的气泡里。这影响下一次放电时针尖附近有多少“种子气泡”。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-errors">
+    <h3><span class="no">八</span>常见误解</h3>
+    <div class="read">
+      <ol>
+        <li><b>“表面张力像橡皮膜一样越拉越紧。”</b>纯液体的 σ 与面积无关（4.2 节）。</li>
+        <li><b>“界面两侧压力相等。”</b>只有平界面才相等；弯曲界面凹侧压力高 \(\sigma(1/R_1+1/R_2)\)。</li>
+        <li><b>“附加压力总是指向液体。”</b>它总是指向曲率中心一侧：液滴里是液体一侧压力高，气泡里是气体一侧压力高。</li>
+        <li><b>“切向速度连续是守恒定律。”</b>它是关于分子动量交换的物理假设。</li>
+        <li><b>肥皂膜和肥皂泡要算两个表面</b>：\(F=2\sigma L\)，\(\Delta p=4\sigma/r\)。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-check">
+    <h3><span class="no">九</span>一页总结与自测</h3>
+    <div class="note link">
+      <b>这一讲的五句话</b>
+      <ol style="margin:0;padding-left:1.4em;display:grid;gap:4px">
+        <li>界面只有几个分子厚，宏观上当成一张面，两侧物理量可以跳变。</li>
+        <li>速度条件：切向速度连续；\(\rho_1v_{1n}=\rho_2v_{2n}=m\)，有相变时法向速度跳变。</li>
+        <li>表面张力 σ 是单位长度的收缩力，也是单位面积的表面能，数值相同；温度升高、加表面活性剂都使 σ 下降。</li>
+        <li>Young–Laplace：\(\Delta p=\sigma(1/R_1+1/R_2)\)，凹侧压力高；气泡、液滴为 \(2\sigma/R\)，肥皂泡为 \(4\sigma/R\)。</li>
+        <li>毛细上升 \(h=2\sigma\cos\theta/(\Delta\rho gr)\) 是测 σ 的经典方法。</li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="c">
+      <p class="q">小题 3-1-6：一段水平毛细管中的水柱（液面凹），在左端加热，水柱往哪边走？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">向左</button>
+        <button type="button" class="opt" data-opt="b">不动</button>
+        <button type="button" class="opt" data-opt="c">向右</button>
+      </div>
+      <div class="fb closed"><p>凹液面下液体压力为 \(p_0-2\sigma/R\)，液面在“吸”液体。左端加热，σ 下降，左端吸力变弱，右端吸力相对更强，把水柱拉向右（6.2 节）。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l31-next">
+    <h3><span class="no">下一讲</span>第 3 章第 2 讲：界面上的剪切、相变与失稳</h3>
+    <div class="read"><p>本讲只考虑静止的界面。<a href="#lesson-3-2">第 2 讲</a>让界面动起来：表面张力不均匀时界面被拉着走（Marangoni 流）、有蒸发凝结时剪切和压力怎样修正、上重下轻的界面为什么会失稳，并把所有界面条件写成一组统一的方程。</p></div>
+  </section>
+</article>
+
+<article class="part view" id="lesson-3-2">
+  <div class="part-label">第 3 章 第 2 讲 · 对应课件 3.1 四至五，第 32–44 页</div>
+  <h2>界面在动的时候：剪切、相变、统一的界面条件与泰勒不稳定性</h2>
+  <div class="note link">
+    <b>这一讲怎么读</b>
+    <p>上一讲的界面是静止的。这一讲让它动起来：先讲界面上的剪切（没有相变、有相变两种情形）和蒸发带来的反冲压力；然后用一个扁盒控制体把上一讲和这一讲的所有界面条件统一成一组方程；最后讲上重下轻的界面为什么会失稳。</p>
+  </div>
+
+  <section class="sec" id="l32-goal">
+    <h3><span class="no">一</span>这一讲要解决什么</h3>
+    <p class="qhead">这一节要回答的问题：界面两侧流体相对运动、或者有蒸发凝结时，界面条件要怎样修正？</p>
+    <p class="oneline">一句话答案：切向上，表面张力不均匀会额外拉动界面（Marangoni 效应），相变产生的质量流会改变动量交换；法向上，蒸发出去的蒸汽会反推液面。这些都可以从“界面上一块无质量的膜受力平衡”统一推出。</p>
+    <div class="read">
+      <p><b>学完这一讲，你应当能够：</b></p>
+      <ol>
+        <li>解释表面张力梯度为什么会让界面上的剪切应力出现跳跃，并判断 Marangoni 流的方向。</li>
+        <li>理解课件中 Silver–Wallis 模型的 \(\varepsilon_0\)、\(\varepsilon_m\) 是什么，以及蒸发为什么会减小界面剪切。</li>
+        <li>推出蒸发反冲压力 \(m^2(1/\rho_v-1/\rho_l)\)，并用分子运动论检查它的上限。</li>
+        <li>用扁盒控制体推出界面质量和动量跃迁条件的一般形式，并从中还原 Young–Laplace、Marangoni、反冲压力和气泡壁边界条件。</li>
+        <li>推出泰勒不稳定性的临界波长 \(L_c\) 和最快增长波长 \(\sqrt3L_c\)。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-shear">
+    <h3><span class="no">二</span>没有相变时的界面剪切（课件第 32–33 页）</h3>
+    <p class="qhead">这一节要回答的问题：界面两侧的剪切应力相等吗？</p>
+    <p class="oneline">一句话答案：表面张力处处相同时相等；表面张力沿界面有梯度时不相等，两侧剪切之差正好等于表面张力梯度。液体会被拉向表面张力高的地方，这就是 Marangoni 流。</p>
+    <div class="read">
+      <p>课件第 32 页先给出 Silver 与 Wallis 的物理图像：没有相变时，界面上的剪切来自主流流体不断撞向界面、在界面附近与慢的一侧“分享”动量后再回到主流。设单位时间撞击单位面积界面的质量为 \(\varepsilon_0\)（kg/(m²·s)），每千克带来的速度差是 \(v_g-v_f\)，于是界面剪切应力</p>
+      \[ \tau_0=\varepsilon_0\,(v_g-v_f). \]
+      <p>这和用摩擦系数写的 \(\tau=\tfrac12c_f\rho v^2\) 是一回事，只是换了一种说法：剪切 = 单位时间交换的质量 × 每单位质量交换的速度。第三节会把两种说法接起来。</p>
+    </div>
+    <div class="deriv">
+      <h4>推导：表面张力梯度使剪切跳变</h4>
+      <ol class="steps">
+        <li><div><p><b>研究对象。</b>在平直界面上取一小块面元，沿 x 方向长 dx、沿 y 方向宽 dy。界面没有质量，所以作用在它上面的力必须时时平衡。</p></div></li>
+        <li><div><p><b>表面张力的合力。</b>面元左边被左侧的液面以 \(\sigma(x)\,\dd y\) 向左拉，右边被右侧的液面以 \(\sigma(x+\dd x)\,\dd y\) 向右拉。合力向右：</p>
+          \[ \left[\sigma(x+\dd x)-\sigma(x)\right]\dd y=\frac{\partial\sigma}{\partial x}\,\dd x\,\dd y. \]
+          <p>σ 均匀时这一项为零；σ 右边大时，面元被拉向右边，即<b>被拉向表面张力高的地方</b>。</p></div></li>
+        <li><div><p><b>两侧流体的剪切。</b>上方流体 ① 和下方流体 ② 分别对面元施加切向力 \(\tau_1\dd x\,\dd y\) 和 \(\tau_2\dd x\,\dd y\)（各按自己的正方向）。</p></div></li>
+        <li><div><p><b>合力为零。</b>除以面积 \(\dd x\,\dd y\)：两侧剪切之差必须恰好抵消表面张力梯度（课件第 33 页）：</p>
+          <div class="eq-key">\[ \tau_1+\nabla\sigma=\tau_2 \]</div>
+          <p>课件把它拆成 x、y 两个分量来写，符号取决于课件图 3-6 中各个 τ 的正方向。物理内容只有一句：<b>剪切应力的跳跃 = 表面张力梯度</b>。</p></div></li>
+        <li><div><p><b>什么会造成表面张力梯度。</b>课件第 33 页：杂质、灰尘、表面活性剂分布不均，或沿界面有温度梯度。温度越高 σ 越小，所以液体沿界面从热处被拉向冷处（热毛细流）；活性剂浓的地方 σ 小，液体被拉向活性剂稀的地方。</p></div></li>
+        <li><div><p><b>量级。</b>上一讲第 4.2 节，水的 σ 每升高 1 K 下降约 0.17 mN/m（由课件第 19 页的数据算出）。沿界面 1 mm 内温差 10 K，梯度 \(\Delta\sigma/L=1.7\times10^{-3}/10^{-3}=1.7\) Pa。这个切应力可以和一层 0.17 mm 厚的水膜的重量相比，足以驱动明显的流动。</p></div></li>
+      </ol>
+    </div>
+    <div class="read">
+      <p>生活中的例子：红酒杯壁上的“酒泪”。杯壁上的酒膜很薄，其中的酒精先蒸发，膜里的含水比例变高，表面张力变大，于是杯中的酒被拉着沿杯壁往上爬，积多了再像眼泪一样流下来 <span class="tag ok">Marangoni 效应</span>。</p>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 3-2-1：甲醇中的针尖气泡，放电使气泡顶部的界面比底部热。界面上的液体会怎样流动？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">从冷的底部流向热的顶部</button>
+        <button type="button" class="opt" data-opt="b">从热的顶部流向冷的底部</button>
+        <button type="button" class="opt" data-opt="c">不流动，因为没有压力差</button>
+      </div>
+      <div class="fb closed"><p>温度越高 σ 越小。界面被拉向 σ 大的冷端，所以界面上的液体从热的顶部流向冷的底部，并带动附近的液体形成环流。这种热毛细流会把热量从放电点附近带走，是你的模型中可能需要的一项（具体大小取决于实际温差，需要估算或测量）。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-phase">
+    <h3><span class="no">三</span>有相变时的界面剪切（课件第 34–38 页）</h3>
+    <p class="qhead">这一节要回答的问题：界面上有蒸发或凝结时，剪切应力为什么会变？</p>
+    <p class="oneline">一句话答案：蒸发时有一股蒸汽从液面“吹”出来，把气流的动量交换往外推，剪切变小；凝结时有一股蒸汽被“吸”进液面，剪切变大。Silver–Wallis 模型用“单位时间穿过界面附近的质量”来记这笔账。</p>
+    <div class="deriv">
+      <h4>推导：Silver–Wallis 模型</h4>
+      <ol class="steps">
+        <li><div><p><b>平衡态的图像（课件第 34 页）。</b>设想界面附近有两股流：一股以平均速度 \(u_0\) 流向界面，一股以 \(u_0\) 离开界面，各占一半面积。对蒸汽一侧，单位时间撞击单位面积的质量</p>
+          \[ \varepsilon_0=\tfrac12u_0\rho_g. \]
+          <p>每一份撞上来的蒸汽带着速度差 \(v_g-v_f\) 来，交换后离开，于是 \(\tau_0=\varepsilon_0(v_g-v_f)\)。</p></div></li>
+        <li><div><p><b>加上蒸发（课件第 35 页）。</b>液体以通量 \(m=\rho_gv_{gn}\) 蒸发，相当于在法向叠加了一个离开界面的速度 \(v_{gn}\)。离开界面的那股流变成 \(\tfrac12\rho_g(u_0+v_{gn})=\varepsilon_0+\tfrac m2\)，流向界面的那股变成 \(\tfrac12\rho_g(u_0-v_{gn})=\varepsilon_0-\tfrac m2\)。</p></div></li>
+        <li><div><p><b>修正的交换通量。</b>与主流交换动量的有效通量为 \(\varepsilon_m=\varepsilon_0\pm\tfrac{|m|}{2}\)，剪切应力修正为（课件第 36 页）</p>
+          <div class="eq-key">\[ \tau_0=\varepsilon_m\,(v_g-v_f),\qquad \varepsilon_m=\varepsilon_0\pm\frac{|m|}{2} \]</div>
+          <p>对流向液面、把气流动量带给液体的那股流，蒸发时取减号：蒸发把“送来动量”的流削弱了，剪切变小。</p></div></li>
+        <li><div><p><b>更精确的修正式。</b>上面是线性的估计。在湍流边界层中有质量注入（“吹气”）时，常用三种修正（课件第 36 页）。它们都随 \(m/\varepsilon_0\) 增大而减小，下表是我按公式算出的数值：</p></div></li>
+      </ol>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>\(m/\varepsilon_0\)</th><th class="num">Kutateladze–Leontiev<br>\((1-\frac{m}{4\varepsilon_0})^2(1+\frac{m}{4\varepsilon_0})^{-1/2}\)</th><th class="num">Silver–Wallis<br>\(e^{-m/2\varepsilon_0}\)</th><th class="num">Spalding<br>\(\frac{m/\varepsilon_0}{e^{m/\varepsilon_0}-1}\)</th></tr></thead>
+      <tbody>
+        <tr><td>0.25</td><td class="num">0.853</td><td class="num">0.882</td><td class="num">0.880</td></tr>
+        <tr><td>0.5</td><td class="num">0.722</td><td class="num">0.779</td><td class="num">0.771</td></tr>
+        <tr><td>1</td><td class="num">0.503</td><td class="num">0.607</td><td class="num">0.582</td></tr>
+        <tr><td>2</td><td class="num">0.204</td><td class="num">0.368</td><td class="num">0.313</td></tr>
+      </tbody>
+    </table></div>
+    <div class="read">
+      <p>表中数值是 \(\varepsilon_m/\varepsilon_0\)，即有蒸发时的剪切与无蒸发时之比 <span class="tag emp">半经验修正式</span>。三式在弱蒸发时一致，强蒸发时差别变大；蒸发通量与 \(\varepsilon_0\) 相当时，剪切已减到一半左右。</p>
+      <p><b>\(\varepsilon_0\) 从哪来</b>（课件第 37 页）：把慢的液面看成一堵“墙”，借用单相管流的摩擦公式 \(\tau_0=\tfrac12c_f\rho_g(v_g-v_f)^2\)。与 \(\tau_0=\varepsilon_0(v_g-v_f)\) 对比得 \(\varepsilon_0=\tfrac12c_f\rho_g(v_g-v_f)\)，再与 \(\varepsilon_0=\tfrac12u_0\rho_g\) 对比得 \(u_0=c_f(v_g-v_f)\)：那股“撞来撞去”的流的速度，就是摩擦系数乘以相对速度。</p>
+      <p><b>一维动量方程</b>（课件第 38 页）：液体和蒸汽各写一个，左边是惯性力，右边依次是压力、重力、壁面剪切、相间剪切加相变修正：</p>
+      \[ \begin{aligned} \rho_fv_f\frac{\dd v_f}{\dd z}&=-\frac{\dd p}{\dd z}-\rho_fg\cos\theta-\frac{F_{wf}}{1-\alpha}\\ &\quad+\frac{P_i(v_g-v_f)}{A(1-\alpha)}\left(\varepsilon_0-\frac m2\right), \end{aligned} \]
+      \[ \begin{aligned} \rho_gv_g\frac{\dd v_g}{\dd z}&=-\frac{\dd p}{\dd z}-\rho_gg\cos\theta-\frac{F_{wg}}{\alpha}\\ &\quad-\frac{P_i(v_g-v_f)}{A\alpha}\left(\varepsilon_0+\frac m2\right). \end{aligned} \]
+      <p>这里 \(P_i\) 是界面周长，A 是管截面积。注意相间剪切项：液体被拖着加速，取正号；蒸汽被拖住减速，取负号。课件第 38 页蒸汽方程中这一项写成了正号，按作用与反作用应为负号（已列入勘误）。</p>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">小题 3-2-2：在冷凝器中，蒸汽在液膜表面凝结。与没有凝结相比，界面剪切会怎样？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">变大：凝结把蒸汽“吸”向液面，带来更多动量</button>
+        <button type="button" class="opt" data-opt="b">变小</button>
+        <button type="button" class="opt" data-opt="c">不变，因为凝结不改变速度差</button>
+      </div>
+      <div class="fb closed"><p>凝结时 m 方向反过来，流向液面的那股流加强（\(\varepsilon_0+|m|/2\)），把蒸汽的动量更多地交给液膜，剪切变大。这是“吸气”效应，正好是蒸发“吹气”的反面。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-recoil">
+    <h3><span class="no">四</span>蒸发反冲压力（课件第 39 页）</h3>
+    <p class="qhead">这一节要回答的问题：剧烈蒸发时，液面为什么会受到一个额外的压力？</p>
+    <p class="oneline">一句话答案：液体变成蒸汽后体积大几百倍，同样的质量流必须高速离开液面；动量从慢变快，需要一个力，这个力的反作用就压在液面上，像火箭喷气推着火箭。</p>
+    <div class="deriv">
+      <h4>推导：反冲压力</h4>
+      <ol class="steps">
+        <li><div><p><b>研究对象。</b>界面上的扁盒（同第三节速度条件）。只看法向，忽略表面张力和黏性，只看相变的作用。</p></div></li>
+        <li><div><p><b>动量守恒。</b>每秒每平方米有质量 m 穿过界面，速度从液侧的 \(v_{fn}\) 变成气侧的 \(v_{gn}\)。动量的增加率 \(m(v_{gn}-v_{fn})\) 必须由两侧的压力差提供：液侧压力比气侧高</p>
+          \[ (\Delta P)_n=p_l-p_v=m(v_{gn}-v_{fn}). \]</div></li>
+        <li><div><p><b>代入质量守恒。</b>\(v_{gn}=m/\rho_g\)，\(v_{fn}=m/\rho_f\)：</p>
+          <div class="eq-key">\[ (\Delta P)_n=m^2\left(\frac1{\rho_g}-\frac1{\rho_f}\right) \]</div>
+          <p>与蒸发通量的平方成正比。</p></div></li>
+        <li><div><p><b>代入甲醇数字。</b>1 atm 下甲醇蒸气密度 1.16 kg/m³，汽化潜热约 1.10 MJ/kg。热流 1 MW/m² 全部用于蒸发：m = 0.91 kg/(m²·s)，反冲压力 0.72 Pa；10 MW/m²：72 Pa；100 MW/m²：7.2 kPa。与半径 100 μm 气泡的附加压力 450 Pa 相比，前者可忽略，后者占主导。</p></div></li>
+        <li><div><p><b>检查上限。</b>第 1 讲的分子运动论给出单向蒸发通量的上限：\(\dot m_{\max}=p_{\rm sat}\sqrt{M/(2\pi R_uT)}\)，1 atm 饱和甲醇约 140 kg/(m²·s)。100 MW/m² 对应的 91 kg/(m²·s) 已接近这个上限；而实际的净蒸发通量还要乘以小于 1 的蒸发系数、再扣掉反向凝结。所以在这样的热流下，界面温度必然明显高于饱和温度，“界面处于平衡”的假设不再成立。这类非平衡蒸发在课程体系 C7 讲中展开 <span class="tag approx">量级估计</span>。</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-jump">
+    <h3><span class="no">五</span>把所有界面条件统一起来（课件第 40 页小结的一般形式）</h3>
+    <p class="qhead">这一节要回答的问题：速度条件、Young–Laplace、Marangoni、反冲压力，能不能用一个方程写出来？</p>
+    <p class="oneline">一句话答案：能。在界面上取一个高度趋于零的扁盒，写质量守恒和动量守恒；盒子没有体积，体积力和惯性都消失，只剩两侧的应力、穿过的动量流和边缘上的表面张力。由此得到的一组“跃迁条件”包含了前面所有结论。</p>
+    <figure>
+      <div class="figbox">
+      <svg class="narrow" viewBox="0 0 360 230" role="img" aria-label="弯曲界面的一小段弧：两端的表面张力沿切线方向，因为弧是弯的，两个张力的合力指向曲率中心，大小为 σ 乘以弧长除以曲率半径。">
+        <defs><marker id="f34a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="f34b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g font-size="12" font-family="var(--font-body)" fill="currentColor">
+          <path d="M80,110 A200,200 0 0 1 280,110" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="180" y1="56" x2="180" y2="214" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
+          <line x1="80" y1="110" x2="180" y2="214" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
+          <line x1="280" y1="110" x2="180" y2="214" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.6"/>
+          <circle cx="180" cy="214" r="2.5"/><text x="188" y="222" font-size="11">曲率中心</text>
+          <line x1="80" y1="110" x2="36" y2="152" stroke="var(--accent)" stroke-width="2" marker-end="url(#f34a)"/>
+          <line x1="280" y1="110" x2="324" y2="152" stroke="var(--accent)" stroke-width="2" marker-end="url(#f34a)"/>
+          <text x="26" y="172" fill="var(--accent)" font-size="11.5">σ</text><text x="326" y="172" fill="var(--accent)" font-size="11.5">σ</text>
+          <line x1="180" y1="62" x2="180" y2="104" stroke="currentColor" stroke-width="2" marker-end="url(#f34b)"/>
+          <text x="188" y="92" font-size="11.5">合力 ≈ σ·dl/R</text>
+          <text x="130" y="50" font-size="11.5">弧长 dl</text>
+          <text x="218" y="176" font-size="11.5">R</text>
+          <text x="180" y="132" text-anchor="middle" font-size="11" opacity="0.75">凹侧（压力高）</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption><b>图 3-4　弯曲界面上表面张力的合力。</b>一段弧两端的张力都沿切线，但方向差一个角度 dl/R，合力指向曲率中心，大小 \(\sigma\,\dd l/R\)。把两个主方向的效果加起来，单位面积上的合力就是 \(\sigma(1/R_1+1/R_2)\)，这就是上一讲推导三的“力”的版本。</figcaption>
+    </figure>
+    <div class="deriv">
+      <h4>推导：界面跃迁条件</h4>
+      <ol class="steps">
+        <li><div><p><b>记号。</b>界面法向单位矢量 \(\vn\) 从相 1 指向相 2；界面速度 \(\vw\)；两侧速度 \(\vu_1,\vu_2\)；两侧的应力张量 \(\tT_1,\tT_2\)（\(\tT=-p\tI+\ttau\)，压力加黏性应力；\(\tT\cdot\vn\) 是作用在法向为 \(\vn\) 的面上的单位面积力）。用 \(\jump{f}=f_2-f_1\) 表示跨过界面的跳变。</p></div></li>
+        <li><div><p><b>质量守恒。</b>扁盒随界面运动，高度趋于零，盒内没有质量：</p>
+          \[ \rho_1(\vu_1-\vw)\cdot\vn=\rho_2(\vu_2-\vw)\cdot\vn\equiv\dot m. \]
+          <p>这就是第一讲的 \(\rho_1v_{1n}=\rho_2v_{2n}=m\)，只是写成了相对运动界面的矢量形式。</p></div></li>
+        <li><div><p><b>动量守恒。</b>盒内动量为零（没有体积），所以：从上下底流出的动量 = 作用在盒上的所有力。流出的动量率为 \(\dot m(\vu_2-\vu_1)\)；上下底的应力为 \((\tT_2-\tT_1)\cdot\vn\)；盒子边缘上的表面张力，由图 3-4 和上一节的面元推导，单位面积的合力为 \(-\sigma\kappa\vn+\nabla_s\sigma\)，其中 \(\kappa=1/R_1+1/R_2\)（相 1 向相 2 凸出时为正），\(\nabla_s\sigma\) 是沿界面的表面张力梯度。合起来：</p>
+          <div class="eq-key">\[ \dot m\jump{\vu}-\jump{\tT}\cdot\vn=\nabla_s\sigma-\sigma\kappa\vn \]</div></div></li>
+        <li><div><p><b>检查量纲。</b>\(\dot m\,u\)：kg/(m²·s)·m/s = Pa；\(\tT\)：Pa；\(\sigma\kappa\)：N/m·1/m = Pa；\(\nabla_s\sigma\)：Pa。一致。</p></div></li>
+      </ol>
+    </div>
+    <h4>5.1 从一般形式还原四个特例</h4>
+    <div class="tbl"><table>
+      <thead><tr><th>条件</th><th>保留的项</th><th>结果</th><th>在哪里讲过</th></tr></thead>
+      <tbody>
+        <tr><td>静止、无相变</td><td>压力、曲率</td><td>\(p_1-p_2=\sigma\kappa=\sigma(1/R_1+1/R_2)\)，Young–Laplace</td><td>第 1 讲第五节</td></tr>
+        <tr><td>无相变，取切向分量</td><td>黏性剪切、表面张力梯度</td><td>剪切跳跃 = \(\nabla_s\sigma\)，Marangoni</td><td>本讲第二节</td></tr>
+        <tr><td>有相变，取法向分量</td><td>压力、动量流</td><td>\(p_l-p_v=\dot m^2(1/\rho_v-1/\rho_l)\)，反冲压力</td><td>本讲第四节</td></tr>
+        <tr><td>球形气泡径向运动</td><td>压力、黏性法向应力、曲率</td><td>\(p_B-p_l(R)=\dfrac{2\sigma}{R}+\dfrac{4\mu\dot R}{R}\)</td><td>下面推出，第 4 章 Rayleigh–Plesset 方程的边界条件</td></tr>
+      </tbody>
+    </table></div>
+    <div class="deriv">
+      <h4>推导：气泡壁上的边界条件（第 4 章要用）</h4>
+      <ol class="steps">
+        <li><div><p><b>设定。</b>半径 R 的球形气泡（相 1 在内），壁面以速度 \(\dot R\) 膨胀，无相变，忽略气体黏性。\(\vn\) 沿径向向外，\(\kappa=2/R\)。</p></div></li>
+        <li><div><p><b>液体中的速度。</b>不可压缩液体被气泡径向推开，体积守恒要求每个球面上流量相同：\(4\pi r^2u_r=4\pi R^2\dot R\)，所以 \(u_r=R^2\dot R/r^2\)。</p></div></li>
+        <li><div><p><b>液体的法向黏性应力。</b>\(\tau_{rr}=2\mu\,\partial u_r/\partial r=-4\mu R^2\dot R/r^3\)，在气泡壁 r = R 处为 \(-4\mu\dot R/R\)。</p></div></li>
+        <li><div><p><b>代入法向分量。</b>\(\dot m=0\)，法向分量给出 \(p_1-p_2=\sigma\kappa-(\tau_{2,rr}-\tau_{1,rr})\)。代入 \(\tau_{1,rr}\approx0\)、\(\tau_{2,rr}=-4\mu\dot R/R\)：</p>
+          \[ p_B-p_l(R)=\frac{2\sigma}{R}+\frac{4\mu\dot R}{R}. \]
+          <p>气泡膨胀时，液体的黏性也在“抵抗”，气泡内要多出 \(4\mu\dot R/R\) 的压力。例：甲醇中 R = 100 μm、\(\dot R=10\) m/s 时，黏性项 236 Pa，表面张力项 450 Pa，同一量级。</p></div></li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="c">
+      <p class="q">小题 3-2-3：界面跃迁条件 \(\dot m\jump{\vu}-\jump{\tT}\cdot\vn=\nabla_s\sigma-\sigma\kappa\vn\) 里为什么没有重力和惯性项？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">因为界面上的流体没有重量</button>
+        <button type="button" class="opt" data-opt="b">因为假设了静止</button>
+        <button type="button" class="opt" data-opt="c">因为扁盒的体积趋于零，正比于体积的力和动量都趋于零，只剩正比于面积的项</button>
+      </div>
+      <div class="fb closed"><p>重力和惯性都正比于盒子的体积 \(h\,\Delta S\)，h → 0 时消失；应力、动量流和表面张力正比于面积 ΔS，保留下来。所以界面条件只是“面”上的平衡，与是否静止无关。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-taylor">
+    <h3><span class="no">六</span>泰勒不稳定性（课件第 42–44 页）</h3>
+    <p class="qhead">这一节要回答的问题：重的流体在上、轻的在下，界面为什么会失稳？表面张力能挡住多长的波？</p>
+    <p class="oneline">一句话答案：界面上一旦有起伏，凸下去的重流体会继续下沉、凸上来的轻流体会继续上浮，重力让起伏越来越大；表面张力抵抗弯曲，但只能挡住短波。波长超过 \(L_c=2\pi\sqrt{\sigma/[g(\rho_1-\rho_2)]}\) 的起伏一定长大，长得最快的波长是 \(\sqrt3L_c\)。</p>
+    <div class="read">
+      <p>把一杯水倒扣，水会流出来，即使杯口的气压足以托住水柱。原因就是泰勒不稳定性：水面稍有起伏，下凸处的水比周围重，会继续往下落，空气从上凸处钻进去，起伏越来越大。用一张纸盖住杯口就能倒扣不洒：纸把界面“压平”，不允许长波起伏。</p>
+    </div>
+    <div class="deriv">
+      <h4>推导一：临界波长（课件第 42–44 页）</h4>
+      <ol class="steps">
+        <li><div><p><b>研究对象。</b>重流体 1（密度 \(\rho_1\)）在上，轻流体 2（\(\rho_2\)）在下，界面水平。给界面一个小的正弦起伏 \(\eta=\eta_0\sin(2\pi x/L)\)，L 是波长。</p></div></li>
+        <li><div><p><b>表面张力的恢复作用。</b>η 很小时，界面曲率 \(1/R\approx\dd^2\eta/\dd x^2=-\frac{4\pi^2}{L^2}\eta_0\sin\frac{2\pi x}{L}\)。由 Young–Laplace，界面两侧的压力差 \(\frac{4\pi^2\sigma}{L^2}\eta_0\sin\frac{2\pi x}{L}\)，它总是把凸起压回去。</p></div></li>
+        <li><div><p><b>重力的推动作用。</b>界面在某处下凸了 η，那里多了一截重流体、少了一截轻流体，附加静压 \(g(\rho_1-\rho_2)\eta_0\sin\frac{2\pi x}{L}\)，它推着凸起继续长大。</p></div></li>
+        <li><div><p><b>比较。</b>恢复作用大于推动作用，扰动衰减：</p>
+          \[ \begin{gathered} \frac{4\pi^2\sigma}{L^2}\gt g(\rho_1-\rho_2)\\ \Longleftrightarrow\quad L\lt L_c=2\pi\sqrt{\frac{\sigma}{g(\rho_1-\rho_2)}}. \end{gathered} \]
+          <p>表面张力的恢复作用随 \(1/L^2\) 变化，波长越长越弱，所以长波一定挡不住。注意 \(L_c=2\pi\ell_c\)，正是 2π 倍的毛细长度。</p></div></li>
+      </ol>
+    </div>
+    <div class="deriv">
+      <h4>推导二：增长率与最快增长波长 \(\sqrt3L_c\)</h4>
+      <ol class="steps">
+        <li><div><p><b>净力。</b>记波数 \(k=2\pi/L\)。由推导一，单位面积上推动起伏的净压力为 \((g\Delta\rho-\sigma k^2)\eta\)，其中 \(\Delta\rho=\rho_1-\rho_2\)。</p></div></li>
+        <li><div><p><b>被推动的质量。</b>界面起伏时，带动的流体并不是无穷深：理想流体中，波数为 k 的扰动随离开界面的距离按 \(e^{-k|z|}\) 衰减，有效地只带动界面两侧各约 1/k 深的流体。单位面积上的“有效质量”为 \((\rho_1+\rho_2)/k\) <span class="tag ok">势流理论结果</span>。</p></div></li>
+        <li><div><p><b>牛顿第二定律。</b>有效质量 × 加速度 = 净力：\(\frac{\rho_1+\rho_2}{k}\ddot\eta=(g\Delta\rho-\sigma k^2)\eta\)。设 \(\eta\propto e^{st}\)：</p>
+          <div class="eq-key">\[ s^2=\frac{k\,(g\Delta\rho-\sigma k^2)}{\rho_1+\rho_2} \]</div>
+          <p>\(s^2\gt0\) 时扰动按 \(e^{st}\) 指数增长；\(s^2\lt0\) 时只是振荡。\(s=0\) 正好在 \(k_c=\sqrt{g\Delta\rho/\sigma}\)，即 \(L_c\)。</p></div></li>
+        <li><div><p><b>哪个波长长得最快。</b>对 \(k(g\Delta\rho-\sigma k^2)\) 求极大：导数 \(g\Delta\rho-3\sigma k^2=0\)，得 \(k_{\max}=k_c/\sqrt3\)，即</p>
+          \[ L_{\max}=\sqrt3\,L_c. \]
+          <p>太短的波被表面张力压住，太长的波带动的流体太多、加速慢，中间有一个最快的。实际观察到的起伏间距通常就接近它（课件第 44 页）。</p></div></li>
+        <li><div><p><b>代入数字。</b>水在空气之上：\(L_c=17.1\) mm，\(L_{\max}=29.6\) mm，最大增长率 \(s=37\) s⁻¹，振幅每 27 ms 放大 e 倍。甲醇在空气之上：\(L_c=10.7\) mm，\(L_{\max}=18.5\) mm。</p></div></li>
+        <li><div><p><b>把 g 换成加速度。</b>推导中 g 只是“把重流体推向轻流体的加速度”。界面加速运动时，用界面加速度代替 g 即可：轻流体推着重流体加速（气泡快速膨胀），或重流体压着轻流体减速，界面就会这样失稳 <span class="tag ok">已确立</span>。下面的工具可以把加速度调到 10⁶ m/s²：甲醇中 \(L_c\approx34\) μm，e 倍时间约 3.7 μs。</p></div></li>
+      </ol>
+    </div>
+    <div class="calc" id="rt-widget">
+      <h4 style="margin:0">动手：泰勒不稳定性的增长率曲线</h4>
+      <p class="small muted">画的是 \(s^2=k(a\Delta\rho-\sigma k^2)/(\rho_1+\rho_2)\) 中 s 随波长的变化（只画增长的部分）。a 是把重流体推向轻流体的加速度，地面上就是 g。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="reset" type="button" data-rtpreset="w">水在空气之上，a = g</button>
+        <button class="reset" type="button" data-rtpreset="m">甲醇在空气之上，a = g</button>
+        <button class="reset" type="button" data-rtpreset="b">甲醇气泡壁，a = 10⁶ m/s²</button>
+      </div>
+      <div class="calc-grid">
+        <label for="rt-s">表面张力 σ（N/m）<input id="rt-s" type="number" step="any" value="0.0725"></label>
+        <label for="rt-r1">重流体密度 ρ₁（kg/m³）<input id="rt-r1" type="number" step="any" value="997"></label>
+        <label for="rt-r2">轻流体密度 ρ₂（kg/m³）<input id="rt-r2" type="number" step="any" value="1.2"></label>
+        <label for="rt-a">加速度 a（m/s²）<input id="rt-a" type="number" step="any" value="9.81"></label>
+      </div>
+      <svg id="rt-svg" viewBox="0 0 560 260" role="img" aria-label="增长率随波长的变化" style="width:100%;height:auto"></svg>
+      <div class="calc-out" id="rt-out"></div>
+    </div>
+    <div class="read">
+      <p><b>应用。</b>膜态沸腾时，加热面上有一层蒸汽膜，膜上面是液体：上重下轻，正是泰勒不稳定性的结构。蒸汽从膜中以大约 \(L_{\max}\) 的间距冒出，Zuber 的临界热流密度模型就以这个波长为基础（第 4、7 章）。</p>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 3-2-4：一个倒扣的水杯，杯口直径 5 mm，水会流出来吗？（水–空气 \(L_c\approx17\) mm）</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">会，上重下轻总是不稳定</button>
+        <button type="button" class="opt" data-opt="b">不会：杯口太小，能容纳的最长起伏波长约为杯口尺寸的两倍，仍短于 \(L_c\)，表面张力挡得住</button>
+        <button type="button" class="opt" data-opt="c">取决于水有多深</button>
+      </div>
+      <div class="fb closed"><p>界面被杯壁限制，能出现的最长波长约为杯口直径的两倍，约 10 mm，小于 17 mm，所有可能的起伏都被表面张力压住。这就是细吸管按住上端提起来水不会漏的原因，也和第 2 章 Bretherton 极限（Eo &lt; 3.37 时气泡不上升）是同一类现象。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-research">
+    <h3><span class="no">七</span>和你课题的联系</h3>
+    <div class="read">
+      <ul>
+        <li><b>气泡壁边界条件</b>：第五节推出的 \(p_B-p_l(R)=2\sigma/R+4\mu\dot R/R\) 就是第 4 章 Rayleigh–Plesset 方程需要的边界条件。放电加热、蒸发强烈时，还要在这个式子里加上反冲压力和（若有电场）电应力，一般形式第五节已经给出位置。</li>
+        <li><b>界面上的热毛细流</b>：放电点附近界面温度高，Marangoni 流把液体从热点拉开（小题 3-2-1）。它会影响热量从气泡传入液体的速率，建模时要判断它与浮力、气泡振荡相比是否重要。</li>
+        <li><b>加速界面的失稳</b>：从高速图像测出 R(t)，求出 \(\ddot R\)，用第六节的工具估算 \(L_c\) 和 e 倍时间。若图像中看到的气泡表面褶皱间距接近 \(L_{\max}\)，而且出现在加速阶段，就支持“泰勒失稳造成表面褶皱”这一解释 <span class="tag open">待你的数据检验</span>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-errors">
+    <h3><span class="no">八</span>常见误解</h3>
+    <div class="read">
+      <ol>
+        <li><b>“界面两侧剪切应力总相等。”</b>表面张力有梯度时不相等。</li>
+        <li><b>Marangoni 流的方向</b>：液体被拉向 σ 高的地方，也就是冷的、活性剂少的地方。</li>
+        <li><b>“蒸发只影响传热，不影响力。”</b>蒸发减小界面剪切，还产生与 \(m^2\) 成正比的反冲压力。</li>
+        <li><b>“上重下轻一定不稳定。”</b>只有波长大于 \(L_c\) 的起伏才长大；容器尺寸小于约 \(L_c/2\) 时可以稳定。</li>
+        <li><b>泰勒不稳定性只与重力有关</b>：任何加速度都可以，界面加速运动时同样适用。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-check">
+    <h3><span class="no">九</span>一页总结与自测</h3>
+    <div class="note link">
+      <b>这一讲的五句话</b>
+      <ol style="margin:0;padding-left:1.4em;display:grid;gap:4px">
+        <li>表面张力有梯度时，界面剪切跳变等于 \(\nabla\sigma\)，液体被拉向 σ 高处。</li>
+        <li>蒸发像“吹气”，减小界面剪切；凝结像“吸气”，增大剪切。</li>
+        <li>蒸发反冲压力 \(m^2(1/\rho_v-1/\rho_l)\)，强蒸发时可以超过表面张力的附加压力。</li>
+        <li>扁盒控制体给出统一的界面条件 \(\dot m\jump{\vu}-\jump{\tT}\cdot\vn=\nabla_s\sigma-\sigma\kappa\vn\)。</li>
+        <li>泰勒不稳定性：\(L\gt L_c=2\pi\sqrt{\sigma/(g\Delta\rho)}\) 的起伏长大，最快的是 \(\sqrt3L_c\)；g 可换成界面加速度。</li>
+      </ol>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">小题 3-2-5：同一个气泡，在 \(\dot R\) 为正（膨胀）和为负（收缩）时，气泡内压力与壁外液体压力之差有什么不同？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">膨胀时内压要多出 \(4\mu\dot R/R\)，收缩时少 \(4\mu|\dot R|/R\)：黏性总是阻碍气泡壁运动</button>
+        <button type="button" class="opt" data-opt="b">两者一样，都是 2σ/R</button>
+        <button type="button" class="opt" data-opt="c">收缩时内压更高</button>
+      </div>
+      <div class="fb closed"><p>\(p_B-p_l(R)=2\sigma/R+4\mu\dot R/R\)。黏性项的符号随 \(\dot R\) 变：膨胀时需要额外的内压克服黏性，收缩时黏性反过来托住气泡壁。这就是黏性对气泡振荡的阻尼作用。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l32-next">
+    <h3><span class="no">下一讲</span>第 3 章第 3 讲：润湿、接触角与测量</h3>
+    <div class="read"><p>前两讲只有两种流体。<a href="#lesson-3-3">第 3 讲</a>加入固体壁面：液体为什么有时铺开、有时缩成珠；接触角怎样决定针尖能不能“挂住”气泡；表面张力、接触角和含气率怎样测量。</p></div>
+  </section>
+</article>
+
+<article class="part view" id="lesson-3-3">
+  <div class="part-label">第 3 章 第 3 讲 · 对应课件 3.2–3.3，第 46–79 页 · 第 3 章总复习</div>
+  <h2>固体壁面上的液体：润湿、接触角与测量方法</h2>
+  <div class="note link">
+    <b>这一讲怎么读</b>
+    <p>前两讲只有气和液。这一讲加入固体：一滴液体放在固体上，是摊开还是缩成珠？这由三个界面的“能量账”决定，结果用一个角度（接触角）就能概括。后半部分讲接触角、表面张力和含气率怎样测量，最后是第 3 章总复习。</p>
+  </div>
+
+  <section class="sec" id="l33-goal">
+    <h3><span class="no">一</span>这一讲要解决什么</h3>
+    <p class="qhead">这一节要回答的问题：润湿、接触角、迟滞这些概念之间是什么关系？</p>
+    <p class="oneline">一句话答案：润湿就是用液–固界面去替换气–固界面，划不划算看三种界面能 \(\sigma_{sg},\sigma_{sl},\sigma_{lg}\) 的账；三者的平衡给出接触角（Young 方程）；真实表面粗糙、不干净，接触角于是有一个范围（迟滞），粗糙还会把亲水、疏水倾向放大（Wenzel、Cassie）。</p>
+    <div class="read">
+      <p><b>学完这一讲，你应当能够：</b></p>
+      <ol>
+        <li>写出沾湿、浸湿、铺展三种过程的自由能变化，说明为什么铺展最难。</li>
+        <li>用力平衡和能量两种方法推出 Young 方程，并用接触角判断三种润湿能否发生。</li>
+        <li>解释接触角迟滞的来源，以及接触线为什么会“钉”在尖锐的边缘上（这与针尖气泡直接相关）。</li>
+        <li>推出 Wenzel 和 Cassie–Baxter 方程，解释荷叶为什么超疏水。</li>
+        <li>说清接触角、表面张力、界面浓度（含气率）的主要测量方法和各自的适用范围。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-wet">
+    <h3><span class="no">二</span>润湿的三种类型（课件第 46–51 页）</h3>
+    <p class="qhead">这一节要回答的问题：液体“润湿”固体，在能量上意味着什么？</p>
+    <p class="oneline">一句话答案：润湿就是减少一些界面、增加另一些界面；总自由能下降，润湿就会自发发生。按“哪些界面消失、哪些出现”分成沾湿、浸湿、铺展三种。</p>
+    <div class="read">
+      <p>固、液、气三相共存时，系统的界面自由能是三种界面各自的面积乘以各自的界面能之和（课件第 46 页）：</p>
+      \[ G_s=\sigma_{sl}A_{sl}+\sigma_{sg}A_{sg}+\sigma_{lg}A_{lg}. \]
+      <p>下标 s、l、g 分别是固、液、气。σ 就是上一讲的表面张力（单位面积的界面能），只是现在有三种。判断某个过程能否自发发生，就看它让 \(G_s\) 增加还是减少（\(\Delta G\lt0\) 才能自发）。按单位面积计算：</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>类型（Osterhof 与 Bartell，1930）</th><th>发生了什么</th><th>消失的界面</th><th>新增的界面</th><th>自由能变化与功</th><th>自发条件</th></tr></thead>
+      <tbody>
+        <tr><td><b>沾湿</b>：液块贴到固体上</td><td>一块液体和一块固体“粘”在一起</td><td>气–液、气–固各一份</td><td>液–固一份</td><td>\(\Delta G_a=\sigma_{sl}-\sigma_{sg}-\sigma_{lg}\)<br>粘附功 \(W_a=\sigma_{lg}+\sigma_{sg}-\sigma_{sl}\)</td><td>\(W_a\ge0\)</td></tr>
+        <tr><td><b>浸湿</b>：固体完全浸入液体</td><td>固体表面从“泡在气里”变成“泡在液里”，液面不变</td><td>气–固</td><td>液–固</td><td>\(\Delta G_i=\sigma_{sl}-\sigma_{sg}\)<br>浸湿功 \(W_i=\sigma_{sg}-\sigma_{sl}\)</td><td>\(W_i\ge0\)</td></tr>
+        <tr><td><b>铺展</b>：液滴摊成薄层</td><td>液体把固体表面盖住，同时露出等面积的液面</td><td>气–固</td><td>液–固、气–液各一份</td><td>\(\Delta G_s=\sigma_{sl}+\sigma_{lg}-\sigma_{sg}\)<br>铺展系数 \(S=\sigma_{sg}-\sigma_{sl}-\sigma_{lg}\)</td><td>\(S\ge0\)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="read">
+      <p><b>比较三者</b>（课件第 51 页）：\(W_a-W_i=\sigma_{lg}\gt0\)，\(W_i-S=\sigma_{lg}\gt0\)，所以对同一体系总有 \(W_a\gt W_i\gt S\)。沾湿最容易，铺展最难：能铺展就一定能浸湿，能浸湿就一定能沾湿。</p>
+      <p><b>内聚功</b>：把一根液柱拉断成两截，新增两个液面，需要 \(W_c=2\sigma_{lg}\)（课件第 48 页）。注意 \(S=W_a-W_c\)：液体对固体的“粘力”大于液体自身的“内聚力”时才会铺展。</p>
+      <p><b>难点</b>：\(\sigma_{lg}\) 可以直接测量，但 \(\sigma_{sg}\) 和 \(\sigma_{sl}\) 涉及固体，几乎无法直接测。所以需要一个可测的量把它们联系起来，这就是接触角。</p>
+    </div>
+    <div class="quiz" data-answer="c">
+      <p class="q">小题 3-3-1：为什么说“能铺展就一定能浸湿”？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">因为铺展过程中液体更多</button>
+        <button type="button" class="opt" data-opt="b">这只是经验规律</button>
+        <button type="button" class="opt" data-opt="c">因为 \(W_i=S+\sigma_{lg}\)，而 \(\sigma_{lg}\gt0\)，S ≥ 0 时 \(W_i\) 必然大于 0</button>
+      </div>
+      <div class="fb closed"><p>铺展比浸湿多付出一份新液面的能量 \(\sigma_{lg}\)。如果连这份都付得起（S ≥ 0），不用付这份的浸湿当然更付得起。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-young">
+    <h3><span class="no">三</span>Young 方程：接触角从哪来（课件第 53–55 页）</h3>
+    <p class="qhead">这一节要回答的问题：液滴边缘和固体之间的夹角由什么决定？</p>
+    <p class="oneline">一句话答案：由三种界面能的平衡决定：\(\cos\theta_e=\dfrac{\sigma_{sg}-\sigma_{sl}}{\sigma_{lg}}\)。固体“更喜欢”被液体覆盖（\(\sigma_{sl}\) 小），角度就小，液滴就摊得开。</p>
+    <figure>
+      <div class="figbox">
+      <svg class="narrow" viewBox="0 0 360 200" role="img" aria-label="固体表面上的液滴边缘：接触点处三个张力，气固张力沿固体表面向外，液固张力沿固体表面向液滴内，气液张力沿液面切线方向，与固体表面成接触角。">
+        <defs><marker id="f35a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="f35b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g font-size="12" font-family="var(--font-body)" fill="currentColor">
+          <rect x="10" y="150" width="340" height="30" fill="currentColor" opacity="0.12"/>
+          <line x1="10" y1="150" x2="350" y2="150" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M120,150 A109.5,109.5 0 0 1 320,150 Z" fill="var(--accent)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="120" cy="150" r="3"/>
+          <line x1="120" y1="150" x2="40" y2="150" stroke="currentColor" stroke-width="2" marker-end="url(#f35b)"/>
+          <text x="44" y="142" font-size="11.5">σ_sg</text>
+          <line x1="120" y1="150" x2="200" y2="150" stroke="currentColor" stroke-width="2" marker-end="url(#f35b)"/>
+          <text x="174" y="168" font-size="11.5">σ_sl</text>
+          <line x1="120" y1="150" x2="152.5" y2="77" stroke="var(--accent)" stroke-width="2" marker-end="url(#f35a)"/>
+          <text x="158" y="76" fill="var(--accent)" font-size="11.5">σ_lg</text>
+          <path d="M146,150 A26,26 0 0 0 130.6,126.2" fill="none" stroke="currentColor" stroke-width="1"/>
+          <text x="149" y="137" font-size="11.5">θ</text>
+          <text x="240" y="122" text-anchor="middle">液</text><text x="60" y="80">气</text><text x="180" y="194" text-anchor="middle">固</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption><b>图 3-5　接触线上的三个张力（课件第 54 页）。</b>θ 是从液体内部量起、液面切线与固体表面的夹角。</figcaption>
+    </figure>
+    <div class="deriv">
+      <h4>推导：Young 方程</h4>
+      <ol class="steps">
+        <li><div><p><b>力平衡的说法（Young，1805）。</b>接触线上每单位长度受三个拉力：\(\sigma_{sg}\) 沿固体表面向外、\(\sigma_{sl}\) 沿固体表面向液滴内、\(\sigma_{lg}\) 沿液面切线。沿固体表面方向平衡：</p>
+          <div class="eq-key">\[ \begin{gathered} \sigma_{sg}=\sigma_{sl}+\sigma_{lg}\cos\theta_e\\ \Longrightarrow\quad\cos\theta_e=\frac{\sigma_{sg}-\sigma_{sl}}{\sigma_{lg}} \end{gathered} \]</div>
+          <p>垂直方向上 \(\sigma_{lg}\sin\theta\) 没有被平衡，它由固体的弹性承担（很软的固体上能看到接触线处被拉起一道小脊）。</p></div></li>
+        <li><div><p><b>能量的说法（更严格）。</b>设接触线向外移动一小段，使液–固接触面积增加 dA。则气–固面积减少 dA，气–液面积增加约 \(\cos\theta\,\dd A\)（液面倾斜，延伸的部分投影到固体上是 dA）。平衡时自由能不变：</p>
+          \[ \sigma_{sl}\dd A-\sigma_{sg}\dd A+\sigma_{lg}\cos\theta\,\dd A=0, \]
+          <p>结果与力平衡相同。这个说法不需要讨论“界面能是不是力”，第六节推导粗糙表面时也用它。</p></div></li>
+        <li><div><p><b>适用条件</b>（课件第 55 页）：理想表面（组成均匀、光滑、不变形、各向同性）、平衡状态、固液之间没有特殊作用。这样得到的 \(\theta_e\) 叫本征接触角。</p></div></li>
+        <li><div><p><b>两点修正。</b>液滴或毛细管半径小于约 1 mm 时，液面曲率不可忽略（课件第 55 页的 \(p_l-p_g=\sigma_{lg}K\)）；三种界面能都随温度变化，接触角一般也随温度变化。</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-angle">
+    <h3><span class="no">四</span>用接触角判断润湿（课件第 56–58 页）</h3>
+    <p class="qhead">这一节要回答的问题：知道了接触角，怎样判断三种润湿能不能发生？</p>
+    <p class="oneline">一句话答案：把 Young 方程代入三个功的式子，所有难测的 \(\sigma_{sg}、\sigma_{sl}\) 都消掉了，只剩可测的 \(\sigma_{lg}\) 和 θ：θ &lt; 180° 能沾湿，θ ≤ 90° 能浸湿，θ = 0 才能铺展。</p>
+    <div class="deriv">
+      <h4>推导：三个功写成接触角</h4>
+      <ol class="steps">
+        <li><div><p><b>代入。</b>由 Young 方程 \(\sigma_{sg}-\sigma_{sl}=\sigma_{lg}\cos\theta_e\)：</p>
+          \[ \begin{aligned} W_a&=\sigma_{lg}(1+\cos\theta_e),\\ W_i&=\sigma_{lg}\cos\theta_e,\\ S&=\sigma_{lg}(\cos\theta_e-1). \end{aligned} \]</div></li>
+        <li><div><p><b>读结论。</b>\(W_a\ge0\) 只要 θ &lt; 180°，总能沾湿；\(W_i\ge0\) 要求 θ ≤ 90°，所以 90° 是“润湿”与“不润湿”的分界；\(S\ge0\) 要求 \(\cos\theta_e\ge1\)，只有 θ = 0 才能铺展。</p></div></li>
+        <li><div><p><b>稳定接触角存在的范围</b>（课件第 58 页）：\(W_a/\sigma_{lg}=1+\cos\theta_e\)。若 \(W_a/\sigma_{lg}\ge2\)，液体完全铺展成稳定液膜；若 \(W_a/\sigma_{lg}\le0\)，液体完全不沾，固体表面留一层气膜；只有 \(0\lt W_a/\sigma_{lg}\lt2\) 时才看得到一个确定的接触角。</p></div></li>
+      </ol>
+    </div>
+    <div class="calc" id="wet-widget">
+      <h4 style="margin:0">动手：拖动接触角</h4>
+      <label for="wet-t" class="small muted">本征接触角 θₑ（°）</label>
+      <input id="wet-t" type="range" min="0" max="180" value="60" step="1" style="width:100%">
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+        <svg id="wet-svg" viewBox="0 0 300 160" role="img" aria-label="给定接触角的液滴形状" style="width:300px;max-width:100%;height:auto"></svg>
+        <div class="calc-out" id="wet-out" style="flex:1;min-width:230px"></div>
+      </div>
+      <p class="small" id="wet-note"></p>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">小题 3-3-2：水在某塑料上的接触角为 100°。下面哪个说法对？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">水能浸湿它，也能在上面铺展</button>
+        <button type="button" class="opt" data-opt="b">水能沾湿它，但不能自发浸湿，更不能铺展</button>
+        <button type="button" class="opt" data-opt="c">水连沾湿都不能</button>
+      </div>
+      <div class="fb closed"><p>θ = 100°：\(W_a=\sigma(1+\cos100^\circ)=0.83\sigma\gt0\)，能沾湿；\(W_i=\sigma\cos100^\circ\lt0\)，浸湿不自发；S &lt; 0，不能铺展。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-hyst">
+    <h3><span class="no">五</span>接触角迟滞（课件第 60–61 页）</h3>
+    <p class="qhead">这一节要回答的问题：为什么斜面上的水珠能挂住不滑？它前后两边的角度为什么不一样？</p>
+    <p class="oneline">一句话答案：真实表面有粗糙和污染，接触线移动时会被“卡住”。往前推时要到一个较大的角（前进角 \(\theta_a\)）才动，往回拉时要到一个较小的角（后退角 \(\theta_r\)）才动，两者之间接触线不动。这个范围就是迟滞，它让液滴能挂在斜面上。</p>
+    <div class="read">
+      <p><b>定义</b>（课件第 60 页）：\(\theta_r\lt\theta_e\lt\theta_a\)。前进角是固液接触面<b>增大</b>时测到的角，后退角是接触面<b>缩小</b>时测到的角。斜面上的液滴，下坡一侧是前进角、上坡一侧是后退角，两侧表面张力的水平分量之差 \(\sigma_{lg}(\cos\theta_r-\cos\theta_a)\) 托住了液滴的重量分量。</p>
+      <p><b>原因</b>（课件第 61 页）：</p>
+      <ul>
+        <li><b>粗糙</b>：接触线要翻过一个个小凸起，每个凸起都是一道“坎”。\(\theta_a\)、\(\theta_r\) 随粗糙度的变化不是单调的。</li>
+        <li><b>污染</b>：课件的例子：带油污的板慢慢浸入水中，水线遇到油污处被挡住，角度变大（前进角大）；水漫过油污后，油在水面上铺开，再把板提出来时油污已经被“冲走”，角度变小（后退角小）。</li>
+        <li><b>溶质沉积</b>：液体中的表面活性剂或聚合物在固体上沉积一层薄膜，接触线前进和后退时面对的表面不一样。</li>
+      </ul>
+      <p><b>尖锐边缘的钉扎</b>（这一条课件没有展开，但对你的课题很重要）：接触线走到一个尖锐的边缘时，从边缘的一个面换到另一个面，局部的“壁面方向”突然转过一个角度。接触线可以在边缘上停住，同时液面相对原来那个面的角度在 \(\theta_e\) 和 \(\theta_e+(180^\circ-\phi)\) 之间任意变化（φ 是边缘的楔角），这叫 Gibbs 不等式 <span class="tag ok">已确立</span>。针尖、毛细管口都是这样的边缘，所以气泡的接触线常常“钉”在针尖或管口边缘，气泡长大时接触线不动、只是角度在变。第 4 章讲气泡脱离时会用到。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-rough">
+    <h3><span class="no">六</span>粗糙与复合表面：Wenzel 与 Cassie–Baxter（课件第 62–66 页）</h3>
+    <p class="qhead">这一节要回答的问题：为什么荷叶上的水珠滚来滚去，接触角能到 150° 以上？</p>
+    <p class="oneline">一句话答案：粗糙把固体的真实面积放大了 r 倍，于是亲水的更亲水、疏水的更疏水（Wenzel）；如果水滴只架在凸起顶上、下面垫着空气，水滴实际上大部分坐在空气上，接触角就接近 180°（Cassie–Baxter）。</p>
+    <div class="deriv">
+      <h4>推导：Wenzel 方程（液体填满凹槽）</h4>
+      <ol class="steps">
+        <li><div><p><b>粗糙度系数</b> r = 真实面积 / 投影面积 ≥ 1（课件第 62 页）。</p></div></li>
+        <li><div><p><b>能量平衡。</b>接触线移动，投影面积变化 dA，但液–固和气–固的<b>真实</b>面积变化是 \(r\,\dd A\)；液面面积变化仍是 \(\cos\theta_c\,\dd A\)（\(\theta_c\) 是看到的表观接触角）：</p>
+          \[ \sigma_{sl}\,r\,\dd A-\sigma_{sg}\,r\,\dd A+\sigma_{lg}\cos\theta_c\,\dd A=0. \]</div></li>
+        <li><div><p><b>代入 Young 方程</b> \(\sigma_{sg}-\sigma_{sl}=\sigma_{lg}\cos\theta_e\)：</p>
+          <div class="eq-key">\[ \cos\theta_c=r\cos\theta_e \]</div>
+          <p>r &gt; 1 时，\(\theta_e\lt90^\circ\) 的 \(\theta_c\) 变得更小，\(\theta_e\gt90^\circ\) 的 \(\theta_c\) 变得更大：粗糙放大了原有的倾向。例：\(\theta_e=60^\circ\)、r = 1.5 时 \(\theta_c=41^\circ\)；\(\theta_e=110^\circ\)、r = 1.5 时 \(\theta_c=121^\circ\)。</p></div></li>
+        <li><div><p><b>失效。</b>若 \(|r\cos\theta_e|\gt1\)，方程无解。亲水一侧意味着液体完全铺开并渗入凹槽；疏水一侧意味着液体不再填满凹槽，空气被困在里面，转入下面的 Cassie 状态（课件第 64 页）。Mason 方程 \(\cos\theta_c=[r+(r-1)s]\cos\theta_e\) 用表面结构因子 s 进一步修正形貌的影响 <span class="tag emp">经验修正</span>。</p></div></li>
+      </ol>
+    </div>
+    <div class="deriv">
+      <h4>推导：Cassie–Baxter 方程（凹槽中有空气）</h4>
+      <ol class="steps">
+        <li><div><p><b>设定。</b>液滴底面中，比例为 f 的部分与固体接触，其余 1 − f 架在空气上（课件第 65 页）。</p></div></li>
+        <li><div><p><b>能量平衡。</b>接触线移动 dA：在 f 部分，气–固被液–固取代；在 1 − f 部分，液滴底面多出一块液–气界面；液滴外表面再增加 \(\cos\theta_c\,\dd A\)：</p>
+          \[ \begin{aligned} &f(\sigma_{sl}-\sigma_{sg})\dd A+(1-f)\sigma_{lg}\dd A\\ &\quad+\sigma_{lg}\cos\theta_c\,\dd A=0. \end{aligned} \]</div></li>
+        <li><div><p><b>代入 Young 方程</b>，除以 \(\sigma_{lg}\dd A\)：</p>
+          <div class="eq-key">\[ \cos\theta_c=f(\cos\theta_e+1)-1 \]</div>
+          <p>例：\(\theta_e=110^\circ\)、f = 0.1 时 \(\theta_c=159^\circ\)，超疏水。荷叶表面的微米凸起上还有纳米蜡晶，f 很小（课件第 66 页）。</p></div></li>
+        <li><div><p><b>统一形式</b>（课件第 66 页）：若与液体接触的那部分固体本身也是粗糙的，\(\cos\theta_c=rf\cos\theta_e+f-1\)。f = 1 回到 Wenzel，r = 1 回到 Cassie。</p></div></li>
+        <li><div><p><b>适用条件。</b>液滴要比粗糙或不均匀的尺度大得多（课件第 63 页）。Cassie 状态常是亚稳的：按压或液滴撞击可以把液体压进凹槽，转变为 Wenzel 状态。</p></div></li>
+      </ol>
+    </div>
+    <div class="calc" id="rough-widget">
+      <h4 style="margin:0">动手：粗糙度与表观接触角</h4>
+      <div class="calc-grid">
+        <label for="rg-t">本征接触角 θₑ（°）<input id="rg-t" type="range" min="0" max="180" value="110" step="1"></label>
+        <label for="rg-r">粗糙度 r（1–3）<input id="rg-r" type="range" min="100" max="300" value="150" step="5"></label>
+        <label for="rg-f">固液接触比例 f（0.02–1）<input id="rg-f" type="range" min="2" max="100" value="10" step="1"></label>
+      </div>
+      <div class="calc-out" id="rg-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-measure-ca">
+    <h3><span class="no">七</span>接触角怎样测（课件第 68–72 页）</h3>
+    <div class="read">
+      <p><b>方法</b>（课件第 68 页）：座滴法、悬滴法、薄膜法、俘泡法（课件写作“掳泡法”，captive bubble：把气泡压在浸没于液体中的固体下面）、包覆纤维法、纤维座滴法等。最常用的是<b>外形图像分析法</b>（课件第 69 页）：拍下液滴轮廓，用算法求出接触角。</p>
+      <p><b>拟合方法与适用角度</b>（课件第 70 页）。为什么小角度用圆、大角度用别的？因为小液滴的 Bond 数很小，重力压不扁它，轮廓就是圆弧（Young–Laplace 中曲率处处相同）；液滴大、角度大时重力使轮廓偏离圆形，需要椭圆或直接解 Young–Laplace 方程拟合：</p>
+      <ul>
+        <li>切线法：手工画切线，误差大，已基本弃用。</li>
+        <li>圆法（宽高法、三点法、θ/2 法）：适用于 &lt; 20°。θ/2 法来自球冠的几何关系：液滴底径 d、高 h 时，\(\tan(\theta/2)=2h/d\)，只要量出宽和高就行。</li>
+        <li>椭圆法：适用于 20°–120°。</li>
+        <li>Young–Laplace 法：适用于 &gt; 120°（超疏水），要求轮廓清晰完整、左右对称。</li>
+      </ul>
+      <p><b>前进角与后退角</b>（课件第 71–72 页）：一是加液、减液法，针头留在液滴里，慢慢加液时接触线前移，测到前进角，慢慢抽液时测到后退角；二是倾斜板法，慢慢倾斜样品，液滴开始滚动的那一刻，下坡侧是前进角、上坡侧是后退角，那时的倾角叫起始滚动角。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-measure-st">
+    <h3><span class="no">八</span>表面张力怎样测（课件第 73–78 页）</h3>
+    <p class="qhead">这一节要回答的问题：这么多方法，各自测的是什么，什么时候用哪个？</p>
+    <p class="oneline">一句话答案：要么直接称力（挂环、平板），要么测压差再用 Young–Laplace 反算（毛细上升、最大气泡压力），要么拍下界面形状拟合（悬滴、旋转滴、滴体积）。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th>测什么</th><th>原理式</th><th>最适合</th></tr></thead>
+      <tbody>
+        <tr><td>挂环法（Du Noüy）</td><td>把铂环从液面拉起时的最大拉力</td><td>理想情况 \(F=4\pi R\sigma\)（环内外两条接触线），实际要乘经验校正因子</td><td>常规测量，最经典</td></tr>
+        <tr><td>平板法（Wilhelmy）</td><td>浸湿的竖直平板受到的拉力</td><td>\(\sigma=F/(P\cos\theta)\)，P 为湿周；粗糙铂板使 θ ≈ 0</td><td>长时间连续测量（课件第 75 页）</td></tr>
+        <tr><td>毛细上升法</td><td>液柱升高 h</td><td>\(\sigma=\Delta\rho g\,rh/(2\cos\theta)\)，加 Rayleigh 修正</td><td>经典直观（第 1 讲 6.4 节）</td></tr>
+        <tr><td>最大气泡压力法</td><td>从细管吹气泡时的最大压差</td><td>气泡长成半球时半径最小（= 管半径 r），压差最大：\(\Delta p_{\max}=2\sigma/r\)</td><td>动态表面张力：气泡表面是新鲜的，可测 σ 随表面“年龄”的变化</td></tr>
+        <tr><td>悬滴法、座滴法</td><td>液滴轮廓</td><td>重力与表面张力共同决定形状，用 Young–Laplace 方程拟合</td><td>界面张力；可在高温高压下测</td></tr>
+        <tr><td>旋转滴法</td><td>旋转管中被甩长的液滴直径</td><td>长液滴时 \(\sigma=\Delta\rho\,\omega^2R^3/4\)（Vonnegut）</td><td>极低的界面张力（0.1 mN/m 以下）</td></tr>
+        <tr><td>滴体积法</td><td>一定体积的液体分成多少滴</td><td>悬滴重量超过表面张力能托住的 \(2\pi r\sigma\) 时落下，再乘经验校正因子（落下的不是整滴）</td><td>动态测量</td></tr>
+      </tbody>
+    </table></div>
+    <div class="read">
+      <p>为什么最大气泡压力法的压差在半球时最大：气泡刚冒出管口时几乎是平的，半径很大；长成半球时半径等于管半径，最小；再长大半径又变大。由 \(\Delta p=2\sigma/R\)，R 最小时压差最大（课件第 77 页）。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-measure-void">
+    <h3><span class="no">九</span>界面浓度（含气率）怎样测（课件第 79 页）</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>方法</th><th>原理</th><th>得到什么</th><th>局限</th></tr></thead>
+      <tbody>
+        <tr><td>电导探针</td><td>液体导电、气体不导电，针尖碰到气泡时电路断开，得到 0/1 信号</td><td>局部时均含气率 = 处在气中的时间比例；双针尖可由时间差测气泡速度</td><td>需要导电液体；探针干扰流动</td></tr>
+        <tr><td>光纤探针</td><td>针尖处光的反射率取决于周围介质的折射率，气中反射强、液中弱</td><td>同上</td><td>不要求液体导电，适合有机液体；同样有侵入性</td></tr>
+        <tr><td>摄影技术</td><td>高速相机直接拍</td><td>气泡大小、形状、速度</td><td>需要透明管道和低含气率，否则气泡互相遮挡</td></tr>
+        <tr><td>射线法（γ、X 射线）</td><td>射线穿过混合物按指数衰减，气越多衰减越少</td><td>沿射线的平均含气率；多角度扫描可重建截面分布</td><td>需要辐射防护；时间分辨率有限</td></tr>
+        <tr><td>激光干涉法</td><td>薄液膜上下表面反射光干涉，条纹间距对应厚度</td><td>液膜厚度</td><td>只适用于薄而透明的膜</td></tr>
+        <tr><td>化学吸收法</td><td>气体被液体中的快速反应吸收，吸收速率正比于界面面积</td><td>气液界面面积</td><td>需要专门的反应体系</td></tr>
+        <tr><td>超声波衰减法</td><td>气泡强烈散射和吸收声波</td><td>含气率、界面面积</td><td>标定复杂；可用于不透明体系</td></tr>
+      </tbody>
+    </table></div>
+    <div class="read">
+      <p>射线法的公式可以自己推：只有液体时透射强度 \(I_l\)，只有气体时 \(I_g\)；按 Beer–Lambert 定律，衰减的对数正比于射线路径上液体的长度，所以沿路径的平均含气率 \(\alpha=\dfrac{\ln(I/I_l)}{\ln(I_g/I_l)}\)。</p>
+      <p>课件第 79 页的插图是另一种思路：在管上相隔 s 放两个静电传感器，带电煤粉颗粒依次经过，两个信号的互相关峰位置给出渡越时间 τ，颗粒速度为 s/τ。</p>
+      <div class="note research"><b>课件布置的报告一</b><p>课件第 79 页要求写一份报告，介绍两种以上的界面浓度测量方法。建议的结构：每种方法写清物理原理（为什么信号能区分两相）、测到的是哪一种平均（点、线还是截面，见第 2 章第 1 讲 3.1 节）、空间和时间分辨率、对流动的干扰、适用的流体和流型，最后选一种说明它能否用于你的甲醇针尖气泡实验。例如，甲醇导电性弱且随纯度变化，光纤探针比电导探针更合适；气泡很小、很快，高速摄影可能是主要手段。</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="l33-research">
+    <h3><span class="no">十</span>和你课题的联系，以及第 3 章总复习</h3>
+    <h4>10.1 针尖气泡与润湿</h4>
+    <div class="read">
+      <ul>
+        <li><b>接触线在哪里。</b>气泡附着在钨针上，气–液界面与针表面的交线就是接触线。对于气泡，要从液体一侧量接触角。低表面张力液体在洁净金属上通常接触角较小，但甲醇在你所用钨针上的具体数值需要实测（可用俘泡法）；放电会改变针尖表面状态（氧化、粗糙化），接触角可能随实验进行而变化 <span class="tag open">需实测</span>。</li>
+        <li><b>边缘钉扎。</b>针尖附近有棱角或加工痕迹时，接触线会被钉在那里（第五节的 Gibbs 不等式），气泡长大时接触线不动、角度在变。这决定了第 4 章中“表面张力能托住多大的气泡”。</li>
+        <li><b>测量甲醇的表面张力。</b>放电使液体局部升温，σ 随温度下降；若需要不同温度下的 σ，最大气泡压力法和悬滴法都容易控温。</li>
+        <li><b>电润湿的伏笔。</b>电场会改变接触线附近的有效界面能，表观接触角随电压变化（课程体系 C9 讲的 Lippmann–Young 关系）。这是电场影响气泡附着和脱离的一条途径。</li>
+      </ul>
+    </div>
+    <h4>10.2 第 3 章最重要的式子</h4>
+    <div class="tbl"><table>
+      <thead><tr><th>内容</th><th>式子</th><th>出处</th></tr></thead>
+      <tbody>
+        <tr><td>界面质量守恒</td><td>\(\rho_1v_{1n}=\rho_2v_{2n}=m\)</td><td>第 1 讲第三节</td></tr>
+        <tr><td>表面张力三种定义</td><td>\(\sigma=F/2L=\dd W/\dd A=(\partial G/\partial A)_{T,p}\)</td><td>第 1 讲第四节</td></tr>
+        <tr><td>Young–Laplace</td><td>\(\Delta p=\sigma(1/R_1+1/R_2)\)，凹侧压力高</td><td>第 1 讲第五节</td></tr>
+        <tr><td>毛细上升</td><td>\(h=2\sigma\cos\theta/(\Delta\rho gr)\)</td><td>第 1 讲第六节</td></tr>
+        <tr><td>Marangoni</td><td>剪切跳跃 = \(\nabla_s\sigma\)</td><td>第 2 讲第二节</td></tr>
+        <tr><td>相变剪切修正</td><td>\(\tau_0=\varepsilon_m(v_g-v_f)\)，\(\varepsilon_m=\varepsilon_0\pm|m|/2\)</td><td>第 2 讲第三节</td></tr>
+        <tr><td>反冲压力</td><td>\(m^2(1/\rho_v-1/\rho_l)\)</td><td>第 2 讲第四节</td></tr>
+        <tr><td>统一界面条件</td><td>\(\dot m\jump{\vu}-\jump{\tT}\cdot\vn=\nabla_s\sigma-\sigma\kappa\vn\)</td><td>第 2 讲第五节</td></tr>
+        <tr><td>泰勒不稳定性</td><td>\(L_c=2\pi\sqrt{\sigma/(g\Delta\rho)}\)，\(L_{\max}=\sqrt3L_c\)</td><td>第 2 讲第六节</td></tr>
+        <tr><td>Young 方程</td><td>\(\cos\theta_e=(\sigma_{sg}-\sigma_{sl})/\sigma_{lg}\)</td><td>本讲第三节</td></tr>
+        <tr><td>润湿与接触角</td><td>\(W_a=\sigma(1+\cos\theta)\)，\(W_i=\sigma\cos\theta\)，\(S=\sigma(\cos\theta-1)\)</td><td>本讲第四节</td></tr>
+        <tr><td>粗糙表面</td><td>\(\cos\theta_c=rf\cos\theta_e+f-1\)</td><td>本讲第六节</td></tr>
+      </tbody>
+    </table></div>
+    <h4>10.3 整章自测</h4>
+    <div class="quiz" data-answer="c">
+      <p class="q">复习 1：在倾斜的玻璃板上，一滴水挂着不动。下面哪个解释正确？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">水和玻璃之间的黏性力托住了它</button>
+        <button type="button" class="opt" data-opt="b">Young 方程保证接触角处处相等，所以不会动</button>
+        <button type="button" class="opt" data-opt="c">接触角迟滞：下坡侧接近前进角、上坡侧接近后退角，两侧表面张力的差托住了重力分量</button>
+      </div>
+      <div class="fb closed"><p>静止液滴中没有流动，黏性不起作用。若接触角处处等于 \(\theta_e\)，两侧张力平衡，液滴会顺坡滑下。正是 \(\theta_r\lt\theta_e\lt\theta_a\) 这个范围提供了不对称的力。</p></div>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">复习 2：最大气泡压力法测表面张力时，为什么取压差的最大值？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">气泡长到半球形时半径最小（等于管半径），\(\Delta p=2\sigma/R\) 此时最大，而且这个半径已知</button>
+        <button type="button" class="opt" data-opt="b">最大值时气泡最大，最容易测量</button>
+        <button type="button" class="opt" data-opt="c">最大值时表面张力最大</button>
+      </div>
+      <div class="fb closed"><p>气泡从平到半球再到大于半球，半径先减小后增大。半球时 R = r 是唯一知道确切半径的时刻，对应的压差也最大，测出它就能算出 σ。σ 本身并不随气泡大小改变。</p></div>
+    </div>
+    <div class="quiz" data-answer="b">
+      <p class="q">复习 3：同一种疏水材料（\(\theta_e=110^\circ\)），把表面做粗糙后，接触角变成 160°，水珠一碰就滚。这最可能是哪种状态？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">Wenzel 状态，液体填满凹槽</button>
+        <button type="button" class="opt" data-opt="b">Cassie–Baxter 状态，水珠架在凸起上，下面垫着空气</button>
+        <button type="button" class="opt" data-opt="c">液体完全铺展</button>
+      </div>
+      <div class="fb closed"><p>Wenzel 状态要达到 160°，需要 \(r=\cos160^\circ/\cos110^\circ\approx2.75\)，而且液体填满凹槽后接触线被大量凸起钉住，迟滞大、水珠不易滚动。易滚动、接触角极大，是 Cassie 状态的特征（f ≈ 0.1 即可，第六节）。</p></div>
+    </div>
+    <div class="quiz" data-answer="a">
+      <p class="q">复习 4：两个同样大的气泡，一个在水中，一个在甲醇中（σ 约为水的 1/3）。哪一个内部压力超出周围液体更多？</p>
+      <div class="opts">
+        <button type="button" class="opt" data-opt="a">水中的，约为甲醇中的 3 倍</button>
+        <button type="button" class="opt" data-opt="b">甲醇中的</button>
+        <button type="button" class="opt" data-opt="c">一样</button>
+      </div>
+      <div class="fb closed"><p>\(\Delta p=2\sigma/R\)，与 σ 成正比。同样大小的气泡，甲醇中的附加压力只有水中的约 1/3，所以甲醇中形成小气泡核所需的过热度也更低。</p></div>
+    </div>
+    <div class="read">
+      <p>第 3 章到此讲完。下一章是课件第 4 章“气泡动力学”：成核与生长、Rayleigh–Plesset 方程、气泡脱离与鼓泡。第 2 讲推出的气泡壁边界条件 \(p_B-p_l(R)=2\sigma/R+4\mu\dot R/R\)、本讲的边缘钉扎，都会在那里直接用上。</p>
+    </div>
+  </section>
+</article>
+
 </main>
 </div>
 <footer class="foot">
@@ -2774,7 +3820,19 @@ flowchart LR
 <script>
 (function () {
   /* ---------- view routing (tabs) ---------- */
-  var DEFAULT_VIEW = 'lesson-2-3';
+  /* typeset each view the first time it is shown */
+  var mjChain = null;
+  function typesetView(v) {
+    if (!v || v.hasAttribute('data-typeset')) return;
+    v.setAttribute('data-typeset', 'pending');
+    function go() {
+      mjChain = (mjChain || Promise.resolve()).then(function () { return MathJax.typesetPromise([v]); })
+        .then(function () { v.setAttribute('data-typeset', 'done'); window.dispatchEvent(new Event('viewtypeset')); })
+        .catch(function (e) { v.setAttribute('data-typeset', 'error'); if (window.console) console.error(e); });
+    }
+    if (window.__mjReady) go(); else window.addEventListener('mjready', go, { once: true });
+  }
+  var DEFAULT_VIEW = 'lesson-3-1';
   var views = Array.prototype.slice.call(document.querySelectorAll('.view'));
   function route() {
     var id = '';
@@ -2794,6 +3852,7 @@ flowchart LR
     });
     if (el && el !== view) { try { el.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
     else if (id) window.scrollTo(0, 0);
+    typesetView(view);
     window.dispatchEvent(new Event('viewchange'));
   }
   window.addEventListener('hashchange', route);
@@ -3111,6 +4170,166 @@ flowchart LR
   ['bk-m', 'bk-n'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('input', drawBk); });
 
   drawTau(); drawFilm(); drawBk();
+})();
+</script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function num(id) { var v = parseFloat(el(id).value); return isFinite(v) ? v : NaN; }
+  function f3(x) { if (!isFinite(x)) return '—'; var a = Math.abs(x); if (a >= 1e5) { var e = x.toExponential(2).split('e+'); return e[0] + '×10' + e[1].split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]; }).join(''); } if (a >= 100) return x.toFixed(0); if (a >= 10) return x.toFixed(1); if (a !== 0 && a < 1e-3) { var q = x.toExponential(1).split('e'); return q[0] + '×10' + q[1].replace('+', '').split('').map(function (c) { return c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]; }).join(''); } if (a !== 0 && a < 0.01) return x.toPrecision(2); return x.toFixed(3); }
+  function row(k, v) { return '<div><span>' + k + '</span><span>' + v + '</span></div>'; }
+  var G = 9.81, DEG = Math.PI / 180;
+
+  /* ---------- 3-1: Laplace pressure and capillary rise ---------- */
+  var LP = { w: { s: 0.0725, d: 996 }, m: { s: 0.0225, d: 790 } };
+  function drawLp() {
+    var out = el('lp-out'); if (!out) return;
+    var s = num('lp-s'), d = num('lp-d'), R = num('lp-r') * 1e-6, r = num('lp-c') * 1e-3, th = num('lp-t') * DEG;
+    if (!(s > 0 && d > 0 && R > 0 && r > 0) || !isFinite(th)) { out.innerHTML = row('输入', '请填写正数'); return; }
+    var dp = 2 * s / R, h = 2 * s * Math.cos(th) / (d * G * r), lc = Math.sqrt(s / (d * G)), bo = d * G * R * R / s;
+    out.innerHTML =
+      row('气泡附加压力 Δp = 2σ/R', f3(dp) + ' Pa') +
+      row('相当于大气压的', f3(dp / 101325 * 100) + ' %') +
+      row('毛细上升高度 h', (h >= 0 ? '' : '下降 ') + f3(Math.abs(h) * 1e3) + ' mm') +
+      row('毛细长度 √(σ/Δρg)', f3(lc * 1e3) + ' mm') +
+      row('气泡的 Bond 数 ΔρgR²/σ', f3(bo) + (bo < 0.1 ? '，近似球形' : bo > 10 ? '，明显压扁' : '，略有变形'));
+  }
+  ['lp-s', 'lp-d', 'lp-r', 'lp-c', 'lp-t'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('input', drawLp); });
+  document.querySelectorAll('[data-lppreset]').forEach(function (b) {
+    b.addEventListener('click', function () { var p = LP[b.getAttribute('data-lppreset')]; el('lp-s').value = p.s; el('lp-d').value = p.d; drawLp(); });
+  });
+  drawLp();
+
+  /* ---------- small line plot (own copy, independent of other scripts) ---------- */
+  function ticks(lo, hi, n) {
+    var raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = mag;
+    [1, 2, 2.5, 5, 10].some(function (m) { st = m * mag; return st >= raw; });
+    var t = [], v = Math.ceil(lo / st - 1e-9) * st;
+    for (; v <= hi + 1e-9 * Math.abs(hi); v += st) t.push(Math.abs(v) < 1e-12 ? 0 : v);
+    return t;
+  }
+  function lab(t) { return String(+t.toPrecision(4)); }
+
+  /* ---------- 3-2: Rayleigh–Taylor growth curve ---------- */
+  var RT = { w: { s: 0.0725, r1: 997, r2: 1.2, a: 9.81 }, m: { s: 0.0225, r1: 791, r2: 1.2, a: 9.81 }, b: { s: 0.0225, r1: 791, r2: 1.2, a: 1e6 } };
+  function drawRt() {
+    var svg = el('rt-svg'), out = el('rt-out'); if (!svg) return;
+    var s = num('rt-s'), r1 = num('rt-r1'), r2 = num('rt-r2'), a = num('rt-a');
+    if (!(s > 0 && r1 > r2 && r2 >= 0 && a > 0)) { svg.innerHTML = ''; out.innerHTML = row('输入', 'σ、a 为正，且 ρ₁ > ρ₂'); return; }
+    var dr = r1 - r2, kc = Math.sqrt(a * dr / s), Lc = 2 * Math.PI / kc, km = kc / Math.sqrt(3), Lm = 2 * Math.PI / km;
+    var smax = Math.sqrt(km * (a * dr - s * km * km) / (r1 + r2));
+    var xu = Lc >= 1e-3 ? { f: 1e3, n: 'mm' } : { f: 1e6, n: 'μm' };
+    var yu = smax >= 1e4 ? { f: 1e-3, n: '1/ms' } : { f: 1, n: '1/s' };
+    var cw = svg.getBoundingClientRect().width || 560, W = cw < 480 ? 380 : 560, H = 260, ml = 56, mr = 16, mt = 16, mb = 42, pw = W - ml - mr, ph = H - mt - mb;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var x0 = 0, x1 = 6 * Lc * xu.f, y1 = smax * yu.f * 1.12;
+    function X(x) { return ml + (x - x0) / (x1 - x0) * pw; }
+    function Y(y) { return mt + (y1 - y) / y1 * ph; }
+    var h = '<g font-family="var(--font-mono)" font-size="10.5" fill="currentColor">';
+    h += '<rect x="' + X(0) + '" y="' + mt + '" width="' + (X(Lc * xu.f) - X(0)).toFixed(1) + '" height="' + ph + '" fill="currentColor" opacity="0.07"/>';
+    h += '<rect x="' + ml + '" y="' + mt + '" width="' + pw + '" height="' + ph + '" fill="none" stroke="currentColor" opacity="0.6"/>';
+    ticks(0, y1, 4).forEach(function (t) {
+      h += '<line x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="currentColor" stroke-width="0.4" opacity="0.3"/>';
+      h += '<text x="' + (ml - 6) + '" y="' + (Y(t) + 3.5).toFixed(1) + '" text-anchor="end">' + lab(t) + '</text>';
+    });
+    ticks(0, x1, 5).forEach(function (t) {
+      h += '<line x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + (mt + ph) + '" y2="' + (mt + ph + 4) + '" stroke="currentColor"/>';
+      h += '<text x="' + X(t).toFixed(1) + '" y="' + (mt + ph + 16) + '" text-anchor="middle">' + lab(t) + '</text>';
+    });
+    h += '<text x="' + (ml + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-family="var(--font-body)" font-size="12">波长 λ（' + xu.n + '）</text>';
+    h += '<text x="14" y="' + (mt + ph / 2) + '" text-anchor="middle" font-family="var(--font-body)" font-size="12" transform="rotate(-90 14 ' + (mt + ph / 2) + ')">增长率 s（' + yu.n + '）</text>';
+    h += '<text x="' + (X(Lc * xu.f / 2)).toFixed(1) + '" y="' + (mt + ph - 8) + '" text-anchor="middle" font-family="var(--font-body)" font-size="11">稳定</text>';
+    [{ x: Lc, t: 'L_c' }, { x: Lm, t: 'L_max = √3 L_c' }].forEach(function (v) {
+      var xx = X(v.x * xu.f).toFixed(1);
+      h += '<line x1="' + xx + '" x2="' + xx + '" y1="' + mt + '" y2="' + (mt + ph) + '" stroke="currentColor" stroke-dasharray="4 3" opacity="0.6"/>';
+      h += '<text x="' + (+xx + 4) + '" y="' + (mt + 13) + '" font-family="var(--font-body)" font-size="11">' + v.t + '</text>';
+    });
+    h += '</g>';
+    var pts = [], N = 200;
+    for (var i = 0; i <= N; i++) {
+      var lam = Lc + (6 * Lc - Lc) * Math.pow(i / N, 1.6), k = 2 * Math.PI / lam;
+      var s2 = k * (a * dr - s * k * k) / (r1 + r2);
+      pts.push(X(lam * xu.f).toFixed(1) + ',' + Y(Math.sqrt(Math.max(0, s2)) * yu.f).toFixed(1));
+    }
+    h += '<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="' + pts.join(' ') + '"/>';
+    h += '<line x1="' + X(0) + '" x2="' + X(Lc * xu.f).toFixed(1) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="var(--accent)" stroke-width="2.4"/>';
+    h += '<circle cx="' + X(Lm * xu.f).toFixed(1) + '" cy="' + Y(smax * yu.f).toFixed(1) + '" r="4" fill="var(--accent)"/>';
+    svg.innerHTML = h;
+    out.innerHTML =
+      row('临界波长 L_c = 2π√(σ/aΔρ)', f3(Lc * xu.f) + ' ' + xu.n) +
+      row('最快增长波长 L_max', f3(Lm * xu.f) + ' ' + xu.n) +
+      row('最大增长率 s_max', f3(smax) + ' 1/s') +
+      row('振幅放大 e 倍的时间', 1 / smax >= 1e-3 ? f3(1e3 / smax) + ' ms' : f3(1e6 / smax) + ' μs');
+  }
+  ['rt-s', 'rt-r1', 'rt-r2', 'rt-a'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('input', drawRt); });
+  document.querySelectorAll('[data-rtpreset]').forEach(function (b) {
+    b.addEventListener('click', function () { var p = RT[b.getAttribute('data-rtpreset')]; el('rt-s').value = p.s; el('rt-r1').value = p.r1; el('rt-r2').value = p.r2; el('rt-a').value = p.a; drawRt(); });
+  });
+  drawRt();
+  var rtW = 0; window.addEventListener('resize', function () { var w = el('rt-svg').getBoundingClientRect().width; if ((w < 480) !== (rtW < 480)) { rtW = w; drawRt(); } }); rtW = el('rt-svg') ? el('rt-svg').getBoundingClientRect().width : 0;
+
+  /* ---------- 3-3: drop shape vs contact angle ---------- */
+  function drawWet() {
+    var svg = el('wet-svg'); if (!svg) return;
+    var td = num('wet-t'), th = td * DEG, c = Math.cos(th); if (Math.abs(c) < 1e-9) c = 0;
+    var y0 = 130, cx = 150, V = 2 * 45 * 45 * 45; /* volume / (π/3), hemisphere of radius 45 px */
+    var h = '<g font-family="var(--font-body)" font-size="12" fill="currentColor">';
+    h += '<rect x="0" y="' + y0 + '" width="300" height="30" fill="currentColor" opacity="0.12"/>';
+    h += '<line x1="0" x2="300" y1="' + y0 + '" y2="' + y0 + '" stroke="currentColor" stroke-width="1.4"/>';
+    if (td < 2) {
+      h += '<rect x="4" y="' + (y0 - 4) + '" width="292" height="4" fill="var(--accent)" fill-opacity="0.35" stroke="currentColor" stroke-width="1"/>';
+      h += '<text x="150" y="' + (y0 - 20) + '" text-anchor="middle">液体铺成薄膜</text>';
+    } else {
+      var tc = Math.min(th, 178 * DEG), cc = Math.cos(tc);
+      var R = Math.pow(V / ((2 + cc) * (1 - cc) * (1 - cc)), 1 / 3), a = R * Math.sin(tc);
+      if (a > 140) { R *= 140 / a; a = 140; }
+      var big = tc > Math.PI / 2 ? 1 : 0;
+      h += '<path d="M' + (cx - a).toFixed(1) + ',' + y0 + ' A' + R.toFixed(1) + ',' + R.toFixed(1) + ' 0 ' + big + ' 1 ' + (cx + a).toFixed(1) + ',' + y0 + ' Z" fill="var(--accent)" fill-opacity="0.25" stroke="currentColor" stroke-width="1.3"/>';
+      var px = cx - a, L = 46, ex = px + L * Math.cos(tc), ey = y0 - L * Math.sin(tc);
+      h += '<line x1="' + px.toFixed(1) + '" y1="' + y0 + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="var(--accent)" stroke-width="1.6"/>';
+      var ar = 20, ax = px + ar * Math.cos(tc), ay = y0 - ar * Math.sin(tc);
+      h += '<path d="M' + (px + ar).toFixed(1) + ',' + y0 + ' A' + ar + ',' + ar + ' 0 0 0 ' + ax.toFixed(1) + ',' + ay.toFixed(1) + '" fill="none" stroke="currentColor"/>';
+      var lx = px + 30 * Math.cos(tc / 2), ly = y0 - 30 * Math.sin(tc / 2) + 4;
+      h += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle">θ</text>';
+    }
+    h += '<text x="150" y="154" text-anchor="middle" font-size="11">固体</text></g>';
+    svg.innerHTML = h;
+    var Wa = 1 + c, Wi = c, S = c - 1, eps = 1e-9;
+    function ok(v) { return v >= -eps ? '能自发' : '不能自发'; }
+    el('wet-out').innerHTML =
+      row('θₑ', td.toFixed(0) + '°') +
+      row('沾湿 Wa/σ = 1 + cos θ', f3(Wa) + '，' + ok(Wa)) +
+      row('浸湿 Wi/σ = cos θ', f3(Wi) + '，' + ok(Wi)) +
+      row('铺展 S/σ = cos θ − 1', f3(S) + '，' + (td < 0.5 ? '能自发' : '不能自发'));
+    var note = td < 0.5 ? '完全润湿：液体铺展成膜，看不到稳定的接触角。' :
+      td < 90 ? '润湿（θ < 90°）：能沾湿、能浸湿，不能铺展。' :
+      td === 90 ? '分界：Wi = 0，浸湿恰好不增不减自由能。' :
+      td < 180 ? '不润湿（θ > 90°）：只能沾湿。θ 越接近 180°，粘附功越小，液珠越容易滚走。' :
+      '完全不润湿：Wa = 0，液体与固体之间等于没有粘附。';
+    el('wet-note').textContent = note;
+  }
+  var wt = el('wet-t'); if (wt) wt.addEventListener('input', drawWet);
+  drawWet();
+
+  /* ---------- 3-3: Wenzel vs Cassie–Baxter ---------- */
+  function ang(cv) { return cv > 1 ? '无解（cos > 1：液体完全铺开、渗入凹槽）' : cv < -1 ? '无解（cos < −1：液体填不满凹槽）' : (Math.acos(cv) / DEG).toFixed(1) + '°'; }
+  function drawRough() {
+    var out = el('rg-out'); if (!out) return;
+    var td = num('rg-t'), r = num('rg-r') / 100, f = num('rg-f') / 100, c = Math.cos(td * DEG);
+    var cw = r * c, cc = f * (c + 1) - 1;
+    var html = row('当前取值', 'θₑ = ' + td.toFixed(0) + '°，r = ' + r.toFixed(2) + '，f = ' + f.toFixed(2)) +
+      row('Wenzel（液体填满凹槽）θ_c', ang(cw)) +
+      row('Cassie–Baxter（凹槽里有空气）θ_c', ang(cc));
+    var verdict;
+    if (cw < -1) verdict = 'Wenzel 方程无解，只能处在 Cassie 状态。';
+    else if (cw > 1) verdict = '液体会沿粗糙结构渗开（表面“吸液”），两个方程都不再适用。';
+    else if (cc > cw) verdict = 'Cassie 状态的表面能更低，是稳定状态。';
+    else verdict = 'Wenzel 状态的表面能更低；如果看到的是 Cassie 状态，那是亚稳的，按压或撞击可能使液体压入凹槽。';
+    html += '<div style="display:block;grid-column:1/-1"><b>哪个状态能量更低：</b>' + verdict + '</div>';
+    out.innerHTML = html;
+  }
+  ['rg-t', 'rg-r', 'rg-f'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('input', drawRough); });
+  drawRough();
 })();
 </script>
 
